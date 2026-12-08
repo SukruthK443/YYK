@@ -357,7 +357,11 @@ document.addEventListener('DOMContentLoaded', () => {
           })
         });
         sentSuccessfully = res.ok;
-      } catch (_) {
+        if (!res.ok) {
+          console.error('Inquiry submission failed with status:', res.status);
+        }
+      } catch (err) {
+        console.error('Inquiry submission error:', err);
         sentSuccessfully = false;
       }
     }

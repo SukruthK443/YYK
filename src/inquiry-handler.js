@@ -194,14 +194,37 @@ export async function handleInquiryPost(request, env) {
 </body>
 </html>`;
 
-  const resendBody = env.RESEND_TEMPLATE_ID
-    ? {
+  const inlineBody = {
+    from: fromEmail,
+    to: [toEmail],
+    reply_to: email,
+    subject: `YYK Inquiry from ${name} (${interest})`,
+    text: textBody,
+    html: htmlBody
+  };
+
+  async function sendViaResend(body) {
+    return fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+  }
+
+  try {
+    let resendRes;
+
+    if (env.RESEND_TEMPLATE_ID) {
+      resendRes = await sendViaResend({
         from: fromEmail,
         to: [toEmail],
         reply_to: email,
         subject: `YYK Inquiry from ${name} (${interest})`,
         template: {
-          id: env.RESEND_TEMPLATE_ID,
+          id: String(env.RESEND_TEMPLATE_ID).trim(),
           variables: {
             NAME: escapeHtml(name),
             PHONE: escapeHtml(phone),
@@ -211,25 +234,16 @@ export async function handleInquiryPost(request, env) {
             MESSAGE: escapeHtml(message).replace(/\n/g, '<br>')
           }
         }
-      }
-    : {
-        from: fromEmail,
-        to: [toEmail],
-        reply_to: email,
-        subject: `YYK Inquiry from ${name} (${interest})`,
-        text: textBody,
-        html: htmlBody
-      };
+      });
 
-  try {
-    const resendRes = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(resendBody)
-    });
+      if (!resendRes.ok) {
+        const templateErr = await resendRes.text();
+        console.warn('Resend template send failed, falling back to built-in HTML:', resendRes.status, templateErr);
+        resendRes = await sendViaResend(inlineBody);
+      }
+    } else {
+      resendRes = await sendViaResend(inlineBody);
+    }
 
     if (!resendRes.ok) {
       const errText = await resendRes.text();
