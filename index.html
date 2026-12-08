@@ -52,7 +52,7 @@
         <a href="#instructor" class="nav__link">Instructor</a>
         <a href="#classes" class="nav__link">Classes</a>
         <a href="#contact" class="nav__link">Visit & Join</a>
-        <a href="https://wa.me/919241381238?text=Namaste%20Yajnavalkya%20Yoga%20Kendra%2C%0A%0AI%20would%20like%20to%20inquire%20about%20joining%20a%20class%3A%0A%0A*Preferred%20Batch%20(Mon%20-%20Fri)%3A*%20%0A*Focus%20Area%3A*%20%0A*Mode%20(At%20Kendra%20%2F%20Online)%3A*%20" class="nav__cta" target="_blank" rel="noopener">Join a Class</a>
+        <a href="#inquiry" class="nav__cta">Join a Class</a>
       </div>
 
       <button class="nav__hamburger" aria-label="Toggle menu">
@@ -570,7 +570,7 @@
         </div>
 
         <!-- Bottom Card: Centered Inquiry Form + Post-Submit Confirmation -->
-        <div class="inquiry-card reveal">
+        <div class="inquiry-card reveal" id="inquiry">
           <form class="contact__form" id="contactForm" name="yyk-inquiry" action="/api/inquiry" method="POST">
             <p style="display: none;" aria-hidden="true">
               <label>Don’t fill this out if you’re human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>

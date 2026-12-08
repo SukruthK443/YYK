@@ -2224,6 +2224,7 @@ p {
 }
 
 .inquiry-card {
+  scroll-margin-top: calc(var(--nav-height) + 1.5rem);
   background-color: var(--color-warm-white);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
