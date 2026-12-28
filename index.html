@@ -53,7 +53,7 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Serif+Kannada:wght@400;600&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
 
   <!-- Favicon & App Icon -->
   <link rel="icon" type="image/png" href="YYK_logo.png">
@@ -61,6 +61,7 @@
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/announcements.css">
 </head>
 <body>
 
@@ -79,10 +80,13 @@
 
       <div class="nav__links">
         <a href="#welcome" class="nav__link">Welcome</a>
-        <a href="#kendra" class="nav__link">Our Kendra</a>
+        <a href="#kendra" class="nav__link">Kendra</a>
         <a href="#instructor" class="nav__link">Instructor</a>
         <a href="#classes" class="nav__link">Classes</a>
-        <a href="#contact" class="nav__link">Visit & Join</a>
+        <a href="#contact" class="nav__link">Visit</a>
+        <button type="button" class="nav__notice-btn js-open-notices" aria-label="Open Announcements">
+          Notices <span class="nav__notice-count js-notice-count">0</span>
+        </button>
         <a href="#inquiry" class="nav__cta">Join a Class</a>
       </div>
 
@@ -93,6 +97,9 @@
       </button>
     </div>
   </nav>
+
+  <!-- Subtle Conditional Holiday / Alert Ribbon (auto-shows only when pinned) -->
+  <div class="notice-ribbon" id="noticeRibbon" role="region" aria-label="Important Notice"></div>
 
 
   <!-- Desktop Right-Side Sanctuary Compass Rail -->
@@ -682,6 +689,35 @@
 
 
   <!-- ============================================================
+       NEWSLETTER SIGNUP
+       ============================================================ -->
+  <section class="newsletter-band" id="newsletter" aria-label="Newsletter Signup">
+    <div class="container">
+      <div class="newsletter-box reveal">
+        <div>
+          <span class="section-label">Gentle Updates</span>
+          <h3>Stay in the Loop</h3>
+          <p>Receive holiday alerts, schedule updates, and occasional Kendra notes by email. Unsubscribe anytime in one click.</p>
+        </div>
+        <form class="newsletter-form" id="newsletterForm">
+          <p style="display: none;" aria-hidden="true">
+            <label>Don’t fill this out if you’re human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+          </p>
+          <div class="newsletter-form__row">
+            <input type="text" name="name" placeholder="Name (optional)">
+            <input type="email" name="email" placeholder="your@email.com" required>
+          </div>
+          <div class="newsletter-form__foot">
+            <span class="newsletter-status" id="newsletterStatus" role="status" aria-live="polite"></span>
+            <button type="submit" class="btn btn--primary" style="padding: 0.65rem 1.45rem;">Subscribe</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============================================================
        SLIM FOOTER
        ============================================================ -->
   <footer class="footer">
@@ -749,5 +785,6 @@
 
   <!-- Scripts -->
   <script src="js/main.js"></script>
+  <script src="js/announcements.js"></script>
 </body>
 </html>

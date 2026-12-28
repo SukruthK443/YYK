@@ -20,4 +20,8 @@
     <loc>https://yyk.co.in/contact</loc>
     <priority>0.9</priority>
   </url>
+  <url>
+    <loc>https://yyk.co.in/announcements</loc>
+    <priority>0.7</priority>
+  </url>
 </urlset>

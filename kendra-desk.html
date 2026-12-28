@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Kendra Desk — Yajnavalkya Yoga Kendra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Serif+Devanagari:wght@400;600&family=Noto+Serif+Kannada:wght@400;500;600;700&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="YYK_logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/announcements.css">
+</head>
+<body class="desk-body">
+
+  <!-- PIN Gate (Verified server-side via Cloudflare secret ADMIN_PIN) -->
+  <div class="desk-gate" id="deskGate">
+    <div class="desk-gate__card">
+      <img src="YYK_logo.png" alt="YYK">
+      <h1>Kendra Desk</h1>
+      <p>Enter your private code to manage notices, posters, and the newsletter.</p>
+      <input type="password" inputmode="numeric" maxlength="10" id="pinInput" class="desk-pin-input" placeholder="••••" autocomplete="off">
+      <div class="desk-pin-error" id="pinError"></div>
+      <button type="button" class="btn btn--primary" id="pinLoginBtn" style="width:100%;">Enter</button>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="desk-header">
+    <div class="desk-header__inner">
+      <div class="desk-brand">
+        <img src="YYK_logo.png" alt="YYK">
+        <div>
+          <strong>YYK Kendra Desk</strong>
+          <small>Private Manager · Notices, Posters &amp; Newsletter</small>
+        </div>
+      </div>
+
+      <div class="desk-tabs" role="tablist">
+        <button type="button" class="desk-tab active" data-desk-tab="quick">+ Add Notice</button>
+        <button type="button" class="desk-tab" data-desk-tab="studio">Poster Studio</button>
+        <button type="button" class="desk-tab" data-desk-tab="manage">Live (<span id="deskLiveCount">0</span>)</button>
+        <button type="button" class="desk-tab" data-desk-tab="newsletter">Newsletter (<span id="deskSubCount">0</span>)</button>
+      </div>
+
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <a href="/" class="btn btn--outline" style="padding:0.45rem 0.95rem; font-size:0.72rem;">View Site</a>
+        <button type="button" class="btn btn--outline" id="deskLogoutBtn" style="padding:0.45rem 0.95rem; font-size:0.72rem;">Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="desk-wrap">
+    <div class="desk-banner" id="deskSetupBanner"></div>
+
+    <!-- ============================================================
+         TAB 1: QUICK NOTICE
+         ============================================================ -->
+    <section class="desk-panel active" id="panel-quick">
+      <div style="max-width:740px; margin:0 auto;">
+        <div class="desk-card">
+          <h2 id="quickHeading">Share a New Notice</h2>
+          <p class="desk-sub">Supports English &amp; Kannada (ಕನ್ನಡ). Pinned notices show on the calm top ribbon automatically.</p>
+          <input type="hidden" id="editingNoticeId" value="">
+
+          <div class="desk-fld">
+            <label>1. Notice Type</label>
+            <div class="desk-type-grid" id="qTypeGrid">
+              <button type="button" class="desk-type-btn active" data-type="holiday"><span>🗓</span>Holiday / Closed</button>
+              <button type="button" class="desk-type-btn" data-type="special"><span>✨</span>Special / Workshop</button>
+              <button type="button" class="desk-type-btn" data-type="note"><span>📝</span>Text Note</button>
+            </div>
+          </div>
+
+          <div class="desk-fld">
+            <label for="qTitle">2. Headline (English or ಕನ್ನಡ)</label>
+            <input type="text" id="qTitle" placeholder="e.g., Makara Sankranti — Classes Closed">
+          </div>
+
+          <div class="desk-fld">
+            <label for="qMessage">3. Short Message</label>
+            <textarea id="qMessage" placeholder="e.g., All Morning, Mid-Morning, Evening &amp; Online batches are closed. Regular classes resume Thursday at 5:30 AM."></textarea>
+          </div>
+
+          <div class="desk-row-3">
+            <div class="desk-fld">
+              <label for="qEventDate">Date (Optional)</label>
+              <input type="date" id="qEventDate">
+            </div>
+            <div class="desk-fld">
+              <label for="qEventTime">Time (Optional)</label>
+              <input type="text" id="qEventTime" placeholder="e.g., 6:00 AM – 7:30 AM">
+            </div>
+            <div class="desk-fld">
+              <label for="qExpiresAt">Auto-hide After Date</label>
+              <input type="date" id="qExpiresAt">
+            </div>
+          </div>
+
+          <div class="desk-row-2">
+            <div class="desk-fld">
+              <label for="qMode">Mode / Place (Optional)</label>
+              <input type="text" id="qMode" placeholder="At Kendra &amp; Live Online">
+            </div>
+            <div class="desk-fld">
+              <label for="qPosterFile">Upload Ready Poster (Optional)</label>
+              <input type="file" id="qPosterFile" accept="image/*" style="padding:0.45rem; font-size:0.84rem;">
+            </div>
+          </div>
+
+          <div id="qPosterPreview" style="display:none; margin-bottom:1rem;">
+            <img src="" alt="Poster preview" style="max-height:150px; border-radius:8px; border:1px solid var(--color-border);">
+            <button type="button" class="desk-btn-sm" id="qClearPosterBtn" style="margin-top:0.45rem;">Remove image</button>
+          </div>
+
+          <div class="desk-toggles" style="margin-bottom:1.25rem;">
+            <label class="desk-toggle">
+              <span><strong>Pin to top ribbon</strong> (recommended for holidays &amp; urgent alerts)</span>
+              <input type="checkbox" id="qPinned">
+            </label>
+            <label class="desk-toggle">
+              <span><strong>Include WhatsApp button</strong> on this notice</span>
+              <input type="checkbox" id="qShowWa">
+            </label>
+            <label class="desk-toggle">
+              <span><strong>Also email newsletter subscribers</strong> when publishing</span>
+              <input type="checkbox" id="qSendNl">
+            </label>
+            <label class="desk-toggle">
+              <span><strong>Publish immediately</strong> (uncheck to save as hidden draft)</span>
+              <input type="checkbox" id="qActive" checked>
+            </label>
+          </div>
+
+          <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn--primary" id="qSaveBtn">Publish Notice</button>
+            <button type="button" class="btn btn--outline-dark" id="qGoStudioBtn">Create Matching Poster →</button>
+            <button type="button" class="desk-btn-sm" id="qCancelEditBtn" style="display:none;">Cancel Edit</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 2: POSTER DESIGN STUDIO (With Saved Presets & Kannada Fonts)
+         ============================================================ -->
+    <section class="desk-panel" id="panel-studio">
+      <div class="studio-layout">
+        <div class="desk-card">
+          <h2>Uniform Poster Studio</h2>
+          <p class="desk-sub">Save your favorite styles as reusable presets, type in English or Kannada (ಕನ್ನಡ), and publish straight to the site &amp; newsletter.</p>
+
+          <!-- Saved Presets -->
+          <div class="studio-group">
+            <div class="studio-group__title">Saved Presets</div>
+            <div class="desk-fld">
+              <label>Quick Starter Presets</label>
+              <div class="preset-chips">
+                <button type="button" class="preset-chip" data-starter="holiday">🗓 Holiday (Cream)</button>
+                <button type="button" class="preset-chip" data-starter="special">✨ Special Class (Dark)</button>
+                <button type="button" class="preset-chip" data-starter="brick">🧱 Batch / Update (Brick)</button>
+                <button type="button" class="preset-chip" data-starter="sage">🌿 Wellness (Sage)</button>
+                <button type="button" class="preset-chip" data-starter="kannada">ಕ ಕನ್ನಡ (Kannada Holiday)</button>
+              </div>
+            </div>
+            <div class="desk-fld">
+              <label>Your Custom Saved Presets</label>
+              <div class="preset-chips" id="savedPresetsList" style="margin-bottom:0.65rem;">
+                <span style="font-size:0.82rem; color:#7A5B47;">No saved presets yet.</span>
+              </div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <input type="text" id="presetNameInput" placeholder="Preset name (e.g., Monthly Holiday)" style="flex:1; min-width:190px; padding:0.52rem 0.78rem; border:1px solid rgba(189,153,87,0.4); border-radius:6px;">
+                <button type="button" class="btn btn--outline-dark" id="savePresetBtn" style="padding:0.5rem 1rem; font-size:0.74rem;">Save as Preset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Template, Format & Fonts -->
+          <div class="studio-group">
+            <div class="studio-group__title">1. Style, Format &amp; Font</div>
+            <div class="desk-fld">
+              <label>Template</label>
+              <div class="studio-tpl-grid" id="stTemplates">
+                <button type="button" class="studio-tpl-btn active" data-tpl="dark">
+                  <div class="studio-tpl-swatch" style="background:linear-gradient(135deg,#241B15,#473526);"></div>Sacred Charcoal
+                </button>
+                <button type="button" class="studio-tpl-btn" data-tpl="cream">
+                  <div class="studio-tpl-swatch" style="background:#FBF6EE; border:1px solid #BD9957;"></div>Temple Cream
+                </button>
+                <button type="button" class="studio-tpl-btn" data-tpl="brick">
+                  <div class="studio-tpl-swatch" style="background:linear-gradient(135deg,#B85D36,#6E2E17);"></div>Brick Heritage
+                </button>
+                <button type="button" class="studio-tpl-btn" data-tpl="sage">
+                  <div class="studio-tpl-swatch" style="background:linear-gradient(135deg,#3C4F35,#202C1C);"></div>Lotus Sage
+                </button>
+              </div>
+            </div>
+
+            <div class="desk-row-3">
+              <div class="desk-fld">
+                <label for="stFormat">Format</label>
+                <select id="stFormat">
+                  <option value="portrait">4:5 Portrait (1080×1350)</option>
+                  <option value="square">1:1 Square (1080×1080)</option>
+                </select>
+              </div>
+              <div class="desk-fld">
+                <label for="stFontMood">Heading Font</label>
+                <select id="stFontMood">
+                  <option value="serif">Classical Serif</option>
+                  <option value="festive">Festive Italic</option>
+                  <option value="clean">Modern Clean</option>
+                  <option value="kn-serif">ಕನ್ನಡ Serif (Noto Serif Kannada)</option>
+                  <option value="kn-clean">ಕನ್ನಡ Modern (Noto Sans Kannada)</option>
+                </select>
+              </div>
+              <div class="desk-fld">
+                <label for="stAlign">Alignment</label>
+                <select id="stAlign">
+                  <option value="center">Centered</option>
+                  <option value="left">Left Editorial</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="desk-fld">
+              <label>Accent Color</label>
+              <div class="studio-accents" id="stAccents">
+                <button type="button" class="studio-accent-dot active" data-color="#CFA245" style="background:#CFA245;" title="Muted Gold"></button>
+                <button type="button" class="studio-accent-dot" data-color="#B85D36" style="background:#B85D36;" title="Terracotta"></button>
+                <button type="button" class="studio-accent-dot" data-color="#7E9170" style="background:#7E9170;" title="Sage Green"></button>
+                <button type="button" class="studio-accent-dot" data-color="#E8C87A" style="background:#E8C87A;" title="Light Gold"></button>
+                <button type="button" class="studio-accent-dot" data-color="#8A3B3B" style="background:#8A3B3B;" title="Temple Maroon"></button>
+                <button type="button" class="studio-accent-dot" data-color="#4A5E7A" style="background:#4A5E7A;" title="Indigo"></button>
+                <input type="color" id="stCustomColor" value="#CFA245" style="width:32px; height:32px; padding:0; border:none; background:none;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Background & Imagery -->
+          <div class="studio-group">
+            <div class="studio-group__title">2. Background &amp; Visuals</div>
+            <div class="desk-fld">
+              <label>Kendra Murals or Upload Photo</label>
+              <div class="studio-bgs" id="stBgGrid">
+                <button type="button" class="studio-bg-btn active" data-bg="images/yoga-center-4.jpg"><img src="images/yoga-center-4.jpg" alt="Shiva"></button>
+                <button type="button" class="studio-bg-btn" data-bg="images/yoga-center-6.jpg"><img src="images/yoga-center-6.jpg" alt="Brick"></button>
+                <button type="button" class="studio-bg-btn" data-bg="images/yoga-center-3.jpg"><img src="images/yoga-center-3.jpg" alt="Tree"></button>
+                <button type="button" class="studio-bg-btn" data-bg="images/yoga-center-1.jpg"><img src="images/yoga-center-1.jpg" alt="Hall"></button>
+                <button type="button" class="studio-bg-btn" data-bg="images/yoga-center-2.jpg"><img src="images/yoga-center-2.jpg" alt="Pattachitra"></button>
+                <button type="button" class="studio-bg-btn" data-bg="images/instructor-sumathi.jpg"><img src="images/instructor-sumathi.jpg" alt="Sumathi"></button>
+                <button type="button" class="studio-bg-btn" data-bg="none">NONE</button>
+                <label class="desk-btn-sm" style="cursor:pointer;">Upload Photo<input type="file" id="stBgUpload" accept="image/*" style="display:none;"></label>
+              </div>
+            </div>
+
+            <div class="desk-row-2">
+              <div class="desk-fld">
+                <label for="stOverlay">Shade: <span id="stOverlayVal">68%</span></label>
+                <input type="range" id="stOverlay" min="20" max="90" value="68">
+              </div>
+              <div class="desk-fld">
+                <label for="stTitleScale">Headline Size: <span id="stTitleScaleVal">100%</span></label>
+                <input type="range" id="stTitleScale" min="65" max="115" value="100">
+              </div>
+            </div>
+
+            <div class="desk-row-2">
+              <div class="desk-fld">
+                <label for="stCornerFile">Corner Image / UPI QR (Optional)</label>
+                <input type="file" id="stCornerFile" accept="image/*" style="font-size:0.8rem; padding:0.4rem;">
+              </div>
+              <div class="desk-fld" style="display:flex; align-items:flex-end;">
+                <button type="button" class="desk-btn-sm" id="stClearCornerBtn">Clear Corner Image</button>
+              </div>
+            </div>
+
+            <div class="desk-toggles">
+              <div class="desk-row-3">
+                <label class="desk-toggle"><span>ॐ watermark</span><input type="checkbox" id="stShowOm" checked></label>
+                <label class="desk-toggle"><span>Hairline frame</span><input type="checkbox" id="stShowFrame" checked></label>
+                <label class="desk-toggle"><span>Date seal</span><input type="checkbox" id="stShowSeal"></label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Poster Text -->
+          <div class="studio-group">
+            <div class="studio-group__title">3. Text (English, ಕನ್ನಡ or Sanskrit)</div>
+            <div class="desk-row-2">
+              <div class="desk-fld"><label for="stBadge">Badge</label><input type="text" id="stBadge" value="Holiday Notice"></div>
+              <div class="desk-fld"><label for="stPriceBadge">Highlight Pill (Optional)</label><input type="text" id="stPriceBadge" placeholder="e.g., Open to All"></div>
+            </div>
+            <div class="desk-row-2">
+              <div class="desk-fld"><label for="stTitle">Headline</label><input type="text" id="stTitle" value="Makara Sankranti"></div>
+              <div class="desk-fld"><label for="stHighlight">Accent Word</label><input type="text" id="stHighlight" placeholder="Word inside headline"></div>
+            </div>
+            <div class="desk-row-2" id="stSealRow" style="display:none;">
+              <div class="desk-fld"><label for="stSealDay">Seal Day</label><input type="text" id="stSealDay" value="14" maxlength="4"></div>
+              <div class="desk-fld"><label for="stSealMonth">Seal Month</label><input type="text" id="stSealMonth" value="JAN" maxlength="10"></div>
+            </div>
+            <div class="desk-fld"><label for="stDesc">Description</label><textarea id="stDesc">All Morning, Mid-Morning, Evening &amp; Online batches observe a holiday. Regular classes resume Thursday at 5:30 AM.</textarea></div>
+            <div class="desk-row-2">
+              <div class="desk-fld"><label for="stQuote">Quote / Shloka (Optional)</label><input type="text" id="stQuote" placeholder="e.g., ತಮಸೋ ಮಾ ಜ್ಯೋತಿರ್ಗಮಯ"></div>
+              <div class="desk-fld"><label for="stBullets">Highlights (1 per line, max 4)</label><textarea id="stBullets" style="min-height:60px;" placeholder="Point 1&#10;Point 2"></textarea></div>
+            </div>
+            <div class="desk-row-3">
+              <div class="desk-fld"><label for="stDateLine">Date Line</label><input type="text" id="stDateLine" value="Wed, 14 Jan"></div>
+              <div class="desk-fld"><label for="stTimeLine">Time Line</label><input type="text" id="stTimeLine" value="All Batches Closed"></div>
+              <div class="desk-fld"><label for="stModeLine">Venue / Mode</label><input type="text" id="stModeLine" value="Resumes Thu 15 Jan"></div>
+            </div>
+          </div>
+
+          <!-- Footer Locks & Publishing Options -->
+          <div class="studio-group">
+            <div class="studio-group__title">4. Footer &amp; Publishing Options</div>
+            <div class="desk-toggles" style="margin-bottom:0.85rem;">
+              <div class="desk-row-3">
+                <label class="desk-toggle"><span>YYK Logo</span><input type="checkbox" id="stShowLogo" checked></label>
+                <label class="desk-toggle"><span>Brand Name</span><input type="checkbox" id="stShowBrand" checked></label>
+                <label class="desk-toggle"><span>Sumathi S</span><input type="checkbox" id="stShowInstructor" checked></label>
+                <label class="desk-toggle"><span>Address</span><input type="checkbox" id="stShowAddress" checked></label>
+                <label class="desk-toggle"><span>Phone</span><input type="checkbox" id="stShowPhone" checked></label>
+                <label class="desk-toggle"><span>yyk.co.in</span><input type="checkbox" id="stShowWebsite" checked></label>
+              </div>
+            </div>
+            <div class="desk-toggles">
+              <label class="desk-toggle"><span><strong>Pin to top ribbon</strong> when published</span><input type="checkbox" id="stPinRibbon"></label>
+              <label class="desk-toggle"><span><strong>Include WhatsApp button</strong> on this notice</span><input type="checkbox" id="stShowWa"></label>
+              <label class="desk-toggle"><span><strong>Also email newsletter subscribers</strong></span><input type="checkbox" id="stSendNl"></label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sticky Canvas Preview -->
+        <div class="studio-preview">
+          <span class="section-label" style="margin:0;">Live Poster (<span id="stSizeText">1080 × 1350</span>)</span>
+          <div class="studio-canvas-wrap">
+            <canvas id="studioCanvas" width="1080" height="1350"></canvas>
+          </div>
+          <div class="studio-actions">
+            <button type="button" class="btn btn--primary" id="stPublishBtn">Publish Poster to Website</button>
+            <div class="desk-row-2">
+              <button type="button" class="btn btn--outline-dark" id="stDownloadBtn" style="padding:0.6rem 1rem; font-size:0.74rem;">Download PNG ↓</button>
+              <button type="button" class="desk-btn-sm desk-btn-sm--wa" id="stCopyWaBtn" style="padding:0.6rem 1rem;">Copy WA Text</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 3: LIVE NOTICES
+         ============================================================ -->
+    <section class="desk-panel" id="panel-manage">
+      <div class="desk-card">
+        <h2>Manage Live Notices</h2>
+        <p class="desk-sub">Pin one notice to the subtle top ribbon, hide drafts, toggle WhatsApp button, or email any notice to your newsletter list.</p>
+        <div class="manage-list" id="manageList"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         TAB 4: AUTOMATED EMAIL NEWSLETTER
+         ============================================================ -->
+    <section class="desk-panel" id="panel-newsletter">
+      <div class="nl-stats">
+        <div class="nl-stat"><span>Active Subscribers</span><strong id="nlActiveCount">0</strong></div>
+        <div class="nl-stat"><span>Total Records</span><strong id="nlTotalCount">0</strong></div>
+        <div class="nl-stat"><span>Emails Sent</span><strong id="nlSentCount">0</strong></div>
+      </div>
+
+      <div class="desk-row-2" style="align-items:start; gap:1.5rem;">
+        <div class="desk-card">
+          <h2>Send Newsletter Email</h2>
+          <p class="desk-sub">Every email includes YYK branding, Kannada font support, and a one-click unsubscribe link automatically.</p>
+          <div class="desk-fld"><label for="nlBadge">Eyebrow Label</label><input type="text" id="nlBadge" value="Kendra Newsletter"></div>
+          <div class="desk-fld"><label for="nlSubject">Email Subject</label><input type="text" id="nlSubject" placeholder="e.g., This Week at Yajnavalkya Yoga Kendra"></div>
+          <div class="desk-fld"><label for="nlHeading">Email Heading</label><input type="text" id="nlHeading" placeholder="Leave blank to use Subject"></div>
+          <div class="desk-fld"><label for="nlMessage">Message</label><textarea id="nlMessage" rows="5" placeholder="Share updates, holiday dates, or gentle reflections on practice..."></textarea></div>
+          <div class="desk-toggles" style="margin-bottom:1rem;">
+            <label class="desk-toggle"><span>Include WhatsApp button in email</span><input type="checkbox" id="nlShowWa"></label>
+          </div>
+          <button type="button" class="btn btn--primary" id="nlSendBtn">Send to All Active Subscribers</button>
+        </div>
+
+        <div class="desk-card">
+          <h2>Subscribers</h2>
+          <p class="desk-sub">Add students manually or remove addresses anytime.</p>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
+            <input type="text" id="nlAddName" placeholder="Name (optional)" style="flex:0.8; min-width:120px; padding:0.55rem 0.75rem; border:1px solid rgba(189,153,87,0.4); border-radius:6px;">
+            <input type="email" id="nlAddEmail" placeholder="student@email.com" style="flex:1.2; min-width:170px; padding:0.55rem 0.75rem; border:1px solid rgba(189,153,87,0.4); border-radius:6px;">
+            <button type="button" class="btn btn--outline-dark" id="nlAddBtn" style="padding:0.52rem 1rem; font-size:0.74rem;">+ Add</button>
+          </div>
+          <div style="max-height:260px; overflow-y:auto;">
+            <table class="nl-table">
+              <thead><tr><th>Email</th><th>Status</th><th></th></tr></thead>
+              <tbody id="nlSubBody"></tbody>
+            </table>
+          </div>
+          <h3 style="font-size:1.25rem; margin:1.25rem 0 0.5rem;">Recent Broadcasts</h3>
+          <div id="nlLogList" style="font-size:0.84rem; color:#7A5B47;">No emails sent yet.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/poster-studio.js"></script>
+  <script>
+    (function () {
+      const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      function toast(msg) {
+        let el = document.getElementById('yykToast');
+        if (!el) {
+          el = document.createElement('div');
+          el.id = 'yykToast';
+          el.className = 'yyk-toast';
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove('show'), 3200);
+      }
+
+      async function api(url, opts = {}) {
+        const res = await fetch(url, {
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          ...opts
+        });
+        const data = await res.json().catch(() => ({ ok: false, error: 'Server error' }));
+        return { ok: res.ok && data.ok, status: res.status, data };
+      }
+
+      // ---- Session & PIN Gate ----
+      const gate = document.getElementById('deskGate');
+      const pinInput = document.getElementById('pinInput');
+      const pinErr = document.getElementById('pinError');
+      const banner = document.getElementById('deskSetupBanner');
+
+      function showSetupWarnings(sess) {
+        const notes = [];
+        if (!sess.pinConfigured) notes.push('Set Cloudflare Secret <code>ADMIN_PIN</code> in Worker Settings.');
+        if (!sess.storageReady) notes.push('Bind a Cloudflare KV namespace named <code>YYK_DATA</code> to save notices, presets &amp; subscribers.');
+        if (!sess.resendReady) notes.push('Add <code>RESEND_API_KEY</code> secret to activate automated email newsletters.');
+        if (notes.length) {
+          banner.innerHTML = '<strong>Setup needed:</strong> ' + notes.join(' · ');
+          banner.classList.add('visible');
+        } else {
+          banner.classList.remove('visible');
+        }
+      }
+
+      async function checkSession() {
+        try {
+          const r = await api('/api/admin/session');
+          if (r.ok && r.data.authenticated) {
+            gate.classList.add('unlocked');
+            showSetupWarnings(r.data);
+            loadAllData();
+          } else if (r.data && r.data.pinConfigured === false) {
+            pinErr.textContent = 'Admin PIN secret is not set in Cloudflare yet.';
+          }
+        } catch {
+          pinErr.textContent = 'Connect to Cloudflare Workers (yyk.co.in/kendra-desk) to sign in.';
+        }
+      }
+
+      document.getElementById('pinLoginBtn').addEventListener('click', async () => {
+        pinErr.textContent = '';
+        const pin = pinInput.value.trim();
+        if (!pin) { pinErr.textContent = 'Please enter your code.'; return; }
+        const r = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ pin }) });
+        if (r.ok) {
+          pinInput.value = '';
+          gate.classList.add('unlocked');
+          loadAllData();
+        } else {
+          pinErr.textContent = r.data.error || 'Incorrect code.';
+        }
+      });
+      pinInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') document.getElementById('pinLoginBtn').click();
+      });
+      document.getElementById('deskLogoutBtn').addEventListener('click', async () => {
+        await api('/api/admin/logout', { method: 'POST' });
+        gate.classList.remove('unlocked');
+      });
+
+      // ---- Tabs ----
+      function switchTab(name) {
+        document.querySelectorAll('.desk-tab').forEach(b => b.classList.toggle('active', b.dataset.deskTab === name));
+        document.querySelectorAll('.desk-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + name));
+        if (name === 'studio') renderStudio();
+        if (name === 'manage') loadNotices();
+        if (name === 'newsletter') loadNewsletter();
+      }
+      document.querySelectorAll('.desk-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.deskTab)));
+
+      // ---- Local Preset Fallback (if KV not bound yet) ----
+      const LOCAL_PRESETS_KEY = 'yyk_saved_presets_local';
+      let presets = [];
+      let notices = [];
+      let qType = 'holiday';
+      let qPosterDataUrl = '';
+
+      function loadAllData() {
+        loadNotices();
+        loadPresets();
+        loadNewsletter();
+      }
+
+      // ---- Quick Notice Form ----
+      document.querySelectorAll('#qTypeGrid .desk-type-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          qType = btn.dataset.type;
+          document.querySelectorAll('#qTypeGrid .desk-type-btn').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      document.getElementById('qPosterFile').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          qPosterDataUrl = r.result;
+          const p = document.getElementById('qPosterPreview');
+          p.style.display = 'block';
+          p.querySelector('img').src = qPosterDataUrl;
+        };
+        r.readAsDataURL(f);
+      });
+      document.getElementById('qClearPosterBtn').addEventListener('click', () => {
+        qPosterDataUrl = '';
+        document.getElementById('qPosterFile').value = '';
+        document.getElementById('qPosterPreview').style.display = 'none';
+      });
+
+      function resetQuickForm() {
+        document.getElementById('editingNoticeId').value = '';
+        document.getElementById('quickHeading').textContent = 'Share a New Notice';
+        document.getElementById('qTitle').value = '';
+        document.getElementById('qMessage').value = '';
+        document.getElementById('qEventDate').value = '';
+        document.getElementById('qEventTime').value = '';
+        document.getElementById('qExpiresAt').value = '';
+        document.getElementById('qMode').value = '';
+        document.getElementById('qPinned').checked = false;
+        document.getElementById('qShowWa').checked = false;
+        document.getElementById('qSendNl').checked = false;
+        document.getElementById('qActive').checked = true;
+        document.getElementById('qCancelEditBtn').style.display = 'none';
+        qPosterDataUrl = '';
+        document.getElementById('qPosterFile').value = '';
+        document.getElementById('qPosterPreview').style.display = 'none';
+      }
+      document.getElementById('qCancelEditBtn').addEventListener('click', resetQuickForm);
+
+      document.getElementById('qSaveBtn').addEventListener('click', async () => {
+        const title = document.getElementById('qTitle').value.trim();
+        if (!title) { toast('Please enter a headline first.'); return; }
+        const editId = document.getElementById('editingNoticeId').value;
+        const payload = {
+          type: qType,
+          title,
+          message: document.getElementById('qMessage').value.trim() || title,
+          eventDate: document.getElementById('qEventDate').value,
+          eventTime: document.getElementById('qEventTime').value.trim(),
+          expiresAt: document.getElementById('qExpiresAt').value,
+          mode: document.getElementById('qMode').value.trim(),
+          pinned: document.getElementById('qPinned').checked,
+          showWhatsApp: document.getElementById('qShowWa').checked,
+          sendNewsletter: document.getElementById('qSendNl').checked,
+          active: document.getElementById('qActive').checked
+        };
+        if (qPosterDataUrl) payload.posterDataUrl = qPosterDataUrl;
+
+        const r = editId
+          ? await api(`/api/admin/notices/${editId}`, { method: 'PUT', body: JSON.stringify(payload) })
+          : await api('/api/admin/notices', { method: 'POST', body: JSON.stringify(payload) });
+
+        if (!r.ok) { toast(r.data.error || 'Could not save notice.'); return; }
+        let msg = editId ? 'Notice updated!' : 'Published to website!';
+        if (r.data.newsletterResult) {
+          msg += ` Newsletter sent to ${r.data.newsletterResult.sent || 0} subscribers.`;
+        }
+        toast(msg);
+        resetQuickForm();
+        loadNotices();
+        loadNewsletter();
+      });
+
+      document.getElementById('qGoStudioBtn').addEventListener('click', () => {
+        const t = document.getElementById('qTitle').value.trim();
+        const m = document.getElementById('qMessage').value.trim();
+        if (t) document.getElementById('stTitle').value = t;
+        if (m) document.getElementById('stDesc').value = m;
+        document.getElementById('stShowWa').checked = document.getElementById('qShowWa').checked;
+        document.getElementById('stPinRibbon').checked = document.getElementById('qPinned').checked;
+        document.getElementById('stSendNl').checked = document.getElementById('qSendNl').checked;
+        if (qType === 'holiday') {
+          setTemplate('cream');
+          document.getElementById('stBadge').value = 'Holiday Notice';
+          document.getElementById('stShowSeal').checked = true;
+        }
+        switchTab('studio');
+      });
+
+      // ---- Poster Studio ----
+      let stTemplate = 'dark';
+      let stAccent = '#CFA245';
+      let stBgPhoto = 'images/yoga-center-4.jpg';
+      let stCornerImage = '';
+      const canvas = document.getElementById('studioCanvas');
+
+      function getOpts() {
+        return {
+          template: stTemplate,
+          format: document.getElementById('stFormat').value,
+          accent: stAccent,
+          fontMood: document.getElementById('stFontMood').value,
+          align: document.getElementById('stAlign').value,
+          titleScale: Number(document.getElementById('stTitleScale').value),
+          badge: document.getElementById('stBadge').value.trim(),
+          priceBadge: document.getElementById('stPriceBadge').value.trim(),
+          title: document.getElementById('stTitle').value.trim(),
+          highlight: document.getElementById('stHighlight').value.trim(),
+          desc: document.getElementById('stDesc').value.trim(),
+          quote: document.getElementById('stQuote').value.trim(),
+          bullets: document.getElementById('stBullets').value,
+          dateLine: document.getElementById('stDateLine').value.trim(),
+          timeLine: document.getElementById('stTimeLine').value.trim(),
+          modeLine: document.getElementById('stModeLine').value.trim(),
+          showDateSeal: document.getElementById('stShowSeal').checked,
+          sealDay: document.getElementById('stSealDay').value.trim(),
+          sealMonth: document.getElementById('stSealMonth').value.trim(),
+          bgPhoto: stBgPhoto,
+          overlay: Number(document.getElementById('stOverlay').value),
+          showOm: document.getElementById('stShowOm').checked,
+          showFrame: document.getElementById('stShowFrame').checked,
+          showLogo: document.getElementById('stShowLogo').checked,
+          showBrand: document.getElementById('stShowBrand').checked,
+          showInstructor: document.getElementById('stShowInstructor').checked,
+          showAddress: document.getElementById('stShowAddress').checked,
+          showPhone: document.getElementById('stShowPhone').checked,
+          showWebsite: document.getElementById('stShowWebsite').checked,
+          cornerImage: stCornerImage
+        };
+      }
+
+      function applyOpts(o) {
+        stTemplate = o.template || 'dark';
+        stAccent = o.accent || '#CFA245';
+        stBgPhoto = o.bgPhoto || 'none';
+        document.querySelectorAll('#stTemplates .studio-tpl-btn').forEach(b => b.classList.toggle('active', b.dataset.tpl === stTemplate));
+        document.querySelectorAll('#stAccents .studio-accent-dot').forEach(d => d.classList.toggle('active', d.dataset.color.toLowerCase() === stAccent.toLowerCase()));
+        document.getElementById('stCustomColor').value = stAccent;
+        document.getElementById('stFormat').value = o.format || 'portrait';
+        document.getElementById('stFontMood').value = o.fontMood || 'serif';
+        document.getElementById('stAlign').value = o.align || 'center';
+        document.getElementById('stTitleScale').value = o.titleScale || 100;
+        document.getElementById('stOverlay').value = o.overlay || 68;
+        document.getElementById('stBadge').value = o.badge || '';
+        document.getElementById('stPriceBadge').value = o.priceBadge || '';
+        document.getElementById('stTitle').value = o.title || '';
+        document.getElementById('stHighlight').value = o.highlight || '';
+        document.getElementById('stDesc').value = o.desc || '';
+        document.getElementById('stQuote').value = o.quote || '';
+        document.getElementById('stBullets').value = o.bullets || '';
+        document.getElementById('stDateLine').value = o.dateLine || '';
+        document.getElementById('stTimeLine').value = o.timeLine || '';
+        document.getElementById('stModeLine').value = o.modeLine || '';
+        document.getElementById('stShowSeal').checked = Boolean(o.showDateSeal);
+        document.getElementById('stSealDay').value = o.sealDay || '14';
+        document.getElementById('stSealMonth').value = o.sealMonth || 'JAN';
+        document.getElementById('stShowOm').checked = o.showOm !== false;
+        document.getElementById('stShowFrame').checked = o.showFrame !== false;
+        document.getElementById('stShowLogo').checked = o.showLogo !== false;
+        document.getElementById('stShowBrand').checked = o.showBrand !== false;
+        document.getElementById('stShowInstructor').checked = o.showInstructor !== false;
+        document.getElementById('stShowAddress').checked = o.showAddress !== false;
+        document.getElementById('stShowPhone').checked = o.showPhone !== false;
+        document.getElementById('stShowWebsite').checked = o.showWebsite !== false;
+        renderStudio();
+      }
+
+      let rTimer;
+      function renderStudio() {
+        clearTimeout(rTimer);
+        rTimer = setTimeout(() => {
+          const o = getOpts();
+          document.getElementById('stOverlayVal').textContent = o.overlay + '%';
+          document.getElementById('stTitleScaleVal').textContent = o.titleScale + '%';
+          document.getElementById('stSizeText').textContent = o.format === 'square' ? '1080 × 1080' : '1080 × 1350';
+          document.getElementById('stSealRow').style.display = o.showDateSeal ? 'grid' : 'none';
+          window.YYKPosterRenderer.draw(canvas, o, { scale: 1 });
+        }, 45);
+      }
+
+      function setTemplate(tpl) {
+        stTemplate = tpl;
+        document.querySelectorAll('#stTemplates .studio-tpl-btn').forEach(b => b.classList.toggle('active', b.dataset.tpl === tpl));
+        if (tpl === 'cream') { stAccent = '#B85D36'; stBgPhoto = 'none'; }
+        if (tpl === 'dark') { stAccent = '#CFA245'; if (stBgPhoto === 'none') stBgPhoto = 'images/yoga-center-4.jpg'; }
+        if (tpl === 'brick') { stAccent = '#E8C87A'; stBgPhoto = 'images/yoga-center-6.jpg'; }
+        if (tpl === 'sage') { stAccent = '#E8C87A'; stBgPhoto = 'images/yoga-center-3.jpg'; }
+        document.getElementById('stCustomColor').value = stAccent;
+        renderStudio();
+      }
+
+      const STARTERS = {
+        holiday: { template: 'cream', accent: '#B85D36', fontMood: 'serif', badge: 'Holiday Notice', title: 'Makara Sankranti', highlight: '', desc: 'All Morning, Mid-Morning, Evening & Online batches remain closed. Classes resume Thursday at 5:30 AM.', showDateSeal: true, sealDay: '14', sealMonth: 'JAN', dateLine: 'Wed, 14 Jan', timeLine: 'Closed', modeLine: 'Resumes Thu 15 Jan', bgPhoto: 'none', showOm: true, showFrame: true },
+        special: { template: 'dark', accent: '#CFA245', fontMood: 'serif', badge: 'Special Class', priceBadge: 'Open to All', title: '108 Surya Namaskar', highlight: 'Surya', desc: 'Guided morning sadhana celebrating vitality, breath awareness & stillness.', bullets: 'All levels welcome\nGentle modifications', dateLine: 'Sun, 25 Jan', timeLine: '6:00 AM', modeLine: 'Kendra & Online', bgPhoto: 'images/yoga-center-4.jpg', overlay: 68, showOm: true, showFrame: true },
+        brick: { template: 'brick', accent: '#E8C87A', fontMood: 'serif', badge: 'Kendra Update', title: 'Evening Batch Timings', highlight: 'Timings', quote: 'Steady breath, unhurried practice.', desc: 'Updated schedule notes for our in-person and separate live online classes.', dateLine: 'Mon – Fri', timeLine: '5:30 PM', modeLine: 'Kendra & Online', bgPhoto: 'images/yoga-center-6.jpg', overlay: 58, showFrame: true },
+        sage: { template: 'sage', accent: '#E8C87A', fontMood: 'festive', badge: 'Guided Practice', title: 'Pranayama & Dhyana', highlight: 'Dhyana', quote: 'तमसो मा ज्योतिर्गमय', desc: 'Quiet evening practice focusing on Nadi Shodhana, Bhramari & inward stillness.', dateLine: 'Sat Evening', timeLine: '6:00 PM', modeLine: 'Soundarya Layout', bgPhoto: 'images/yoga-center-3.jpg', overlay: 70, showOm: true, showFrame: true },
+        kannada: { template: 'cream', accent: '#B85D36', fontMood: 'kn-serif', badge: 'ರಜಾ ಸೂಚನೆ', title: 'ಮಕರ ಸಂಕ್ರಾಂತಿ ಶುಭಾಶಯಗಳು', highlight: '', quote: 'ತಮಸೋ ಮಾ ಜ್ಯೋತಿರ್ಗಮಯ', desc: 'ನಾಳೆ ಎಲ್ಲಾ ಯೋಗ ತರಗತಿಗಳಿಗೆ ರಜೆ ಇರುತ್ತದೆ. ಮರುದಿನ ಎಂದಿನಂತೆ ಬೆಳಿಗ್ಗೆ 5:30ಕ್ಕೆ ತರಗತಿಗಳು ಆರಂಭವಾಗುತ್ತವೆ.', showDateSeal: true, sealDay: '14', sealMonth: 'ಜನವರಿ', dateLine: '14 ಜನವರಿ', timeLine: 'ರಜೆ', modeLine: 'ಆನ್‌ಲೈನ್ ಮತ್ತು ಕೇಂದ್ರ', bgPhoto: 'none', showOm: true, showFrame: true }
+      };
+
+      document.querySelectorAll('[data-starter]').forEach(btn => btn.addEventListener('click', () => applyOpts(STARTERS[btn.dataset.starter])));
+      document.querySelectorAll('#stTemplates .studio-tpl-btn').forEach(b => b.addEventListener('click', () => setTemplate(b.dataset.tpl)));
+      document.querySelectorAll('#stAccents .studio-accent-dot').forEach(d => d.addEventListener('click', () => {
+        stAccent = d.dataset.color;
+        document.getElementById('stCustomColor').value = stAccent;
+        document.querySelectorAll('#stAccents .studio-accent-dot').forEach(x => x.classList.toggle('active', x === d));
+        renderStudio();
+      }));
+      document.getElementById('stCustomColor').addEventListener('input', (e) => { stAccent = e.target.value; renderStudio(); });
+      document.querySelectorAll('#stBgGrid .studio-bg-btn').forEach(b => b.addEventListener('click', () => {
+        stBgPhoto = b.dataset.bg;
+        document.querySelectorAll('#stBgGrid .studio-bg-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderStudio();
+      }));
+      document.getElementById('stBgUpload').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { stBgPhoto = r.result; renderStudio(); toast('Custom photo loaded.'); };
+        r.readAsDataURL(f);
+      });
+      document.getElementById('stCornerFile').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { stCornerImage = r.result; renderStudio(); toast('Corner / QR image added.'); };
+        r.readAsDataURL(f);
+      });
+      document.getElementById('stClearCornerBtn').addEventListener('click', () => {
+        stCornerImage = '';
+        document.getElementById('stCornerFile').value = '';
+        renderStudio();
+      });
+      document.querySelectorAll('#panel-studio input, #panel-studio select, #panel-studio textarea').forEach(el => {
+        if (el.type === 'file' || el.id === 'presetNameInput') return;
+        el.addEventListener('input', renderStudio);
+        el.addEventListener('change', renderStudio);
+      });
+
+      // ---- Saved Presets (Synced to Cloudflare KV, local fallback) ----
+      async function loadPresets() {
+        const r = await api('/api/admin/presets');
+        if (r.ok && Array.isArray(r.data.presets)) {
+          presets = r.data.presets;
+        } else {
+          try { presets = JSON.parse(localStorage.getItem(LOCAL_PRESETS_KEY) || '[]'); } catch { presets = []; }
+        }
+        renderSavedPresets();
+      }
+      function renderSavedPresets() {
+        const box = document.getElementById('savedPresetsList');
+        if (!presets.length) {
+          box.innerHTML = `<span style="font-size:0.82rem; color:#7A5B47;">No saved presets yet. Customize below and click Save as Preset.</span>`;
+          return;
+        }
+        box.innerHTML = presets.map(p => `
+          <span class="preset-chip">
+            <button type="button" data-load-preset="${esc(p.id)}" style="font-weight:700; color:inherit;">${esc(p.name)}</button>
+            <button type="button" class="preset-chip__del" data-del-preset="${esc(p.id)}" title="Delete preset">&times;</button>
+          </span>
+        `).join('');
+        box.querySelectorAll('[data-load-preset]').forEach(btn => btn.addEventListener('click', () => {
+          const found = presets.find(x => x.id === btn.dataset.loadPreset);
+          if (found) { applyOpts(found.config); toast(`Loaded preset "${found.name}"`); }
+        }));
+        box.querySelectorAll('[data-del-preset]').forEach(btn => btn.addEventListener('click', async () => {
+          const id = btn.dataset.delPreset;
+          await api(`/api/admin/presets/${id}`, { method: 'DELETE' });
+          presets = presets.filter(x => x.id !== id);
+          try { localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(presets)); } catch {}
+          renderSavedPresets();
+          toast('Preset deleted.');
+        }));
+      }
+      document.getElementById('savePresetBtn').addEventListener('click', async () => {
+        const name = document.getElementById('presetNameInput').value.trim();
+        if (!name) { toast('Give your preset a short name first.'); return; }
+        const config = getOpts();
+        // Exclude large inline data URLs from preset so presets stay tiny & fast
+        if (String(config.bgPhoto || '').startsWith('data:')) config.bgPhoto = 'none';
+        config.cornerImage = '';
+        const r = await api('/api/admin/presets', { method: 'POST', body: JSON.stringify({ name, config }) });
+        if (r.ok && r.data.preset) {
+          presets.unshift(r.data.preset);
+        } else {
+          presets.unshift({ id: 'lp-' + Date.now(), name, config });
+          try { localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(presets)); } catch {}
+        }
+        document.getElementById('presetNameInput').value = '';
+        renderSavedPresets();
+        toast(`Saved preset "${name}"!`);
+      });
+
+      document.getElementById('stDownloadBtn').addEventListener('click', async () => {
+        await window.YYKPosterRenderer.draw(canvas, getOpts(), { scale: 1 });
+        try {
+          const a = document.createElement('a');
+          const slug = (document.getElementById('stTitle').value || 'yyk-poster').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40) || 'yyk-poster';
+          a.download = `${slug}.png`;
+          a.href = canvas.toDataURL('image/png');
+          a.click();
+          toast('PNG downloaded!');
+        } catch {
+          toast('Download failed — try after deploying to yyk.co.in.');
+        }
+      });
+
+      document.getElementById('stCopyWaBtn').addEventListener('click', async () => {
+        const o = getOpts();
+        const text = [
+          '🙏 *Yajnavalkya Yoga Kendra*',
+          o.badge ? `*${o.badge}* — ${o.title}` : `*${o.title}*`,
+          '',
+          o.desc,
+          o.dateLine ? `\n📅 ${o.dateLine}` : '',
+          o.timeLine ? `⏰ ${o.timeLine}` : '',
+          o.modeLine ? `📍 ${o.modeLine}` : '',
+          '\nGuided by Sumathi S · +91 92413 81238',
+          'https://yyk.co.in/announcements'
+        ].filter(Boolean).join('\n');
+        try { await navigator.clipboard.writeText(text); toast('WhatsApp caption copied!'); }
+        catch { toast('Copy blocked by browser.'); }
+      });
+
+      document.getElementById('stPublishBtn').addEventListener('click', async () => {
+        const opts = getOpts();
+        await window.YYKPosterRenderer.draw(canvas, opts, { scale: 1 });
+        let posterDataUrl = '';
+        try {
+          posterDataUrl = canvas.toDataURL('image/jpeg', 0.86);
+        } catch {
+          toast('Could not encode poster image.');
+          return;
+        }
+        const isHoliday = /holiday|closed|ರಜೆ/i.test(opts.badge + ' ' + opts.title);
+        const safeMeta = { ...opts };
+        if (String(safeMeta.bgPhoto || '').startsWith('data:')) safeMeta.bgPhoto = 'none';
+        safeMeta.cornerImage = '';
+
+        const r = await api('/api/admin/notices', {
+          method: 'POST',
+          body: JSON.stringify({
+            type: isHoliday ? 'holiday' : 'special',
+            title: opts.title || 'YYK Announcement',
+            message: opts.desc || '',
+            eventTime: [opts.dateLine, opts.timeLine].filter(Boolean).join(' · '),
+            mode: opts.modeLine,
+            pinned: document.getElementById('stPinRibbon').checked,
+            showWhatsApp: document.getElementById('stShowWa').checked,
+            sendNewsletter: document.getElementById('stSendNl').checked,
+            active: true,
+            posterDataUrl,
+            posterMeta: safeMeta
+          })
+        });
+        if (!r.ok) { toast(r.data.error || 'Could not publish poster.'); return; }
+        let msg = 'Poster published live!';
+        if (r.data.newsletterResult) msg += ` Emailed ${r.data.newsletterResult.sent || 0} subscribers.`;
+        toast(msg);
+        loadNotices();
+        loadNewsletter();
+      });
+
+      // ---- Live Notices List ----
+      async function loadNotices() {
+        const r = await api('/api/admin/notices');
+        notices = (r.ok && Array.isArray(r.data.notices)) ? r.data.notices : [];
+        document.getElementById('deskLiveCount').textContent = notices.length;
+        const box = document.getElementById('manageList');
+        if (!notices.length) {
+          box.innerHTML = `<p style="text-align:center; color:#7A5B47; padding:2rem;">No notices yet. Add one in the first tab or Poster Studio.</p>`;
+          return;
+        }
+        box.innerHTML = notices.map(n => `
+          <div class="manage-item ${n.active ? '' : 'is-hidden'}">
+            <div class="manage-thumb">${n.posterUrl ? `<img src="${esc(n.posterUrl)}" alt="">` : (n.type === 'holiday' ? '🗓' : '📝')}</div>
+            <div class="manage-info">
+              <div class="notice-card__tags">
+                ${n.pinned ? '<span class="notice-badge notice-badge--pin">Ribbon</span>' : ''}
+                <span class="notice-badge notice-badge--${esc(n.type)}">${esc(n.type)}</span>
+                ${n.showWhatsApp ? '<span class="notice-badge notice-badge--note">WA ON</span>' : ''}
+                ${!n.active ? '<span class="notice-badge" style="background:#eee;color:#555;">Draft</span>' : ''}
+                ${n.expired ? '<span class="notice-badge" style="background:#f3e1db;color:#8E3E1E;">Expired</span>' : ''}
+              </div>
+              <h4>${esc(n.title)}</h4>
+              <p>${esc((n.message || '').slice(0, 110))}</p>
+            </div>
+            <div class="manage-btns">
+              <button type="button" class="desk-btn-sm" data-nact="pin" data-id="${esc(n.id)}">${n.pinned ? 'Unpin' : 'Pin Top'}</button>
+              <button type="button" class="desk-btn-sm" data-nact="toggle" data-id="${esc(n.id)}">${n.active ? 'Hide' : 'Show'}</button>
+              <button type="button" class="desk-btn-sm" data-nact="wa" data-id="${esc(n.id)}">${n.showWhatsApp ? 'WA Off' : 'WA On'}</button>
+              <button type="button" class="desk-btn-sm" data-nact="email" data-id="${esc(n.id)}">Email List</button>
+              <button type="button" class="desk-btn-sm desk-btn-sm--danger" data-nact="del" data-id="${esc(n.id)}">Delete</button>
+            </div>
+          </div>
+        `).join('');
+
+        box.querySelectorAll('[data-nact]').forEach(btn => btn.addEventListener('click', async () => {
+          const act = btn.dataset.nact;
+          const id = btn.dataset.id;
+          const n = notices.find(x => x.id === id);
+          if (!n) return;
+          if (act === 'pin') {
+            await api(`/api/admin/notices/${id}`, { method: 'PUT', body: JSON.stringify({ pinned: !n.pinned }) });
+            toast(!n.pinned ? 'Pinned to top ribbon.' : 'Removed from ribbon.');
+          } else if (act === 'toggle') {
+            await api(`/api/admin/notices/${id}`, { method: 'PUT', body: JSON.stringify({ active: !n.active }) });
+          } else if (act === 'wa') {
+            await api(`/api/admin/notices/${id}`, { method: 'PUT', body: JSON.stringify({ showWhatsApp: !n.showWhatsApp }) });
+            toast(!n.showWhatsApp ? 'WhatsApp button enabled for this notice.' : 'WhatsApp button removed.');
+          } else if (act === 'email') {
+            const r = await api('/api/admin/newsletter/send', { method: 'POST', body: JSON.stringify({ noticeId: id }) });
+            toast(r.ok ? `Sent to ${r.data.sent || 0} subscribers!` : (r.data.error || 'Send failed.'));
+            loadNewsletter();
+            return;
+          } else if (act === 'del') {
+            if (!confirm(`Delete "${n.title}"?`)) return;
+            await api(`/api/admin/notices/${id}`, { method: 'DELETE' });
+            toast('Deleted.');
+          }
+          loadNotices();
+        }));
+      }
+
+      // ---- Newsletter Management ----
+      async function loadNewsletter() {
+        const r = await api('/api/admin/newsletter');
+        if (!r.ok) return;
+        const subs = r.data.subscribers || [];
+        const logs = r.data.logs || [];
+        document.getElementById('deskSubCount').textContent = r.data.activeCount || 0;
+        document.getElementById('nlActiveCount').textContent = r.data.activeCount || 0;
+        document.getElementById('nlTotalCount').textContent = r.data.totalCount || 0;
+        document.getElementById('nlSentCount').textContent = logs.reduce((s, l) => s + (l.sentCount || 0), 0);
+
+        const body = document.getElementById('nlSubBody');
+        body.innerHTML = subs.length
+          ? subs.map(s => `
+              <tr>
+                <td><strong>${esc(s.email)}</strong>${s.name ? `<br><small style="color:#7A5B47;">${esc(s.name)}</small>` : ''}</td>
+                <td>${s.status === 'active' ? '<span class="notice-badge notice-badge--note">Active</span>' : '<span class="notice-badge" style="background:#eee;color:#555;">Unsub</span>'}</td>
+                <td style="text-align:right;"><button type="button" class="desk-btn-sm desk-btn-sm--danger" data-rm-sub="${esc(s.email)}" style="padding:0.25rem 0.55rem;">×</button></td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="3" style="color:#7A5B47; text-align:center; padding:1rem;">No subscribers yet.</td></tr>`;
+
+        body.querySelectorAll('[data-rm-sub]').forEach(btn => btn.addEventListener('click', async () => {
+          await api('/api/admin/newsletter/subscribers', { method: 'DELETE', body: JSON.stringify({ email: btn.dataset.rmSub }) });
+          loadNewsletter();
+        }));
+
+        const logBox = document.getElementById('nlLogList');
+        logBox.innerHTML = logs.length
+          ? logs.slice(0, 6).map(l => `<div style="padding:0.45rem 0; border-bottom:1px solid var(--color-border-light);"><strong>${esc(l.subject)}</strong> · ${l.sentCount}/${l.totalTargets} sent · ${new Date(l.sentAt).toLocaleDateString('en-IN')}</div>`).join('')
+          : 'No emails sent yet.';
+      }
+
+      document.getElementById('nlAddBtn').addEventListener('click', async () => {
+        const email = document.getElementById('nlAddEmail').value.trim();
+        const name = document.getElementById('nlAddName').value.trim();
+        if (!email) return;
+        const r = await api('/api/admin/newsletter/subscribers', { method: 'POST', body: JSON.stringify({ name, email }) });
+        if (!r.ok) { toast(r.data.error || 'Could not add email.'); return; }
+        document.getElementById('nlAddEmail').value = '';
+        document.getElementById('nlAddName').value = '';
+        toast('Subscriber added!');
+        loadNewsletter();
+      });
+
+      document.getElementById('nlSendBtn').addEventListener('click', async () => {
+        const subject = document.getElementById('nlSubject').value.trim();
+        const message = document.getElementById('nlMessage').value.trim();
+        if (!subject || !message) { toast('Please add both subject and message.'); return; }
+        if (!confirm(`Send "${subject}" to all active subscribers?`)) return;
+        const r = await api('/api/admin/newsletter/send', {
+          method: 'POST',
+          body: JSON.stringify({
+            badge: document.getElementById('nlBadge').value.trim(),
+            subject,
+            heading: document.getElementById('nlHeading').value.trim() || subject,
+            message,
+            showWhatsApp: document.getElementById('nlShowWa').checked
+          })
+        });
+        if (r.ok) {
+          toast(`Newsletter sent to ${r.data.sent || 0} subscribers!`);
+          document.getElementById('nlSubject').value = '';
+          document.getElementById('nlHeading').value = '';
+          document.getElementById('nlMessage').value = '';
+          loadNewsletter();
+        } else {
+          toast(r.data.error || 'Could not send newsletter.');
+        }
+      });
+
+      checkSession();
+      renderStudio();
+    })();
+  </script>
+</body>
+</html>

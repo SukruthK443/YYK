@@ -30,6 +30,7 @@
   <link rel="icon" type="image/png" href="YYK_logo.png">
   <link rel="apple-touch-icon" href="YYK_logo.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/announcements.css">
 </head>
 <body>
 
@@ -49,6 +50,9 @@
         <a href="instructor.html" class="nav__link">Instructor</a>
         <a href="classes.html" class="nav__link">Classes & Schedule</a>
         <a href="contact.html" class="nav__link">Contact</a>
+        <button type="button" class="nav__notice-btn js-open-notices" aria-label="Open Announcements">
+          Notices <span class="nav__notice-count js-notice-count">0</span>
+        </button>
         <a href="contact.html#inquiry" class="nav__cta">Join a Class</a>
       </div>
       <button class="nav__hamburger" aria-label="Toggle menu">
@@ -56,6 +60,7 @@
       </button>
     </div>
   </nav>
+  <div class="notice-ribbon" id="noticeRibbon" role="region" aria-label="Important Notice"></div>
 
   <!-- Page Header -->
   <section class="page-header">
@@ -264,5 +269,6 @@
   </div>
 
   <script src="js/main.js"></script>
+  <script src="js/announcements.js"></script>
 </body>
 </html>

@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Latest announcements, holidays, schedule notes, and posters from Yajnavalkya Yoga Kendra, Soundarya Layout, Bengaluru.">
+  <title>Announcements — Yajnavalkya Yoga Kendra</title>
+  <link rel="canonical" href="https://yyk.co.in/announcements">
+  <meta name="theme-color" content="#B85D36">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Serif+Kannada:wght@400;600&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="YYK_logo.png">
+  <link rel="apple-touch-icon" href="YYK_logo.png">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/announcements.css">
+</head>
+<body>
+
+  <!-- Navigation (Clean — no public admin link) -->
+  <nav class="nav" role="navigation" aria-label="Main navigation">
+    <div class="nav__inner">
+      <a href="index.html" class="nav__logo" aria-label="Yajnavalkya Yoga Kendra Home">
+        <img src="YYK_logo.png" alt="YYK Logo" class="nav__logo-img">
+        <div class="nav__logo-text">
+          Yajnavalkya Yoga Kendra
+          <span>Soundarya Layout · Bengaluru</span>
+        </div>
+      </a>
+      <div class="nav__links">
+        <a href="index.html#welcome" class="nav__link">Welcome</a>
+        <a href="index.html#kendra" class="nav__link">Kendra</a>
+        <a href="index.html#instructor" class="nav__link">Instructor</a>
+        <a href="index.html#classes" class="nav__link">Classes</a>
+        <button type="button" class="nav__notice-btn js-open-notices" aria-label="Open Announcements">
+          Notices <span class="nav__notice-count js-notice-count">0</span>
+        </button>
+        <a href="index.html#inquiry" class="nav__cta">Join a Class</a>
+      </div>
+      <button class="nav__hamburger" aria-label="Toggle menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Subtle Conditional Holiday Ribbon -->
+  <div class="notice-ribbon" id="noticeRibbon" role="region" aria-label="Important Notice"></div>
+
+  <section class="page-header">
+    <div class="container">
+      <nav class="breadcrumb">
+        <a href="index.html">Home</a>
+        <span>›</span>
+        <span class="current">Announcements</span>
+      </nav>
+      <span class="section-label">Notice Board</span>
+      <h1>Announcements</h1>
+      <p>Holidays, schedule updates, and notices from Sumathi S at Yajnavalkya Yoga Kendra.</p>
+    </div>
+  </section>
+
+  <section class="section section--alt" style="min-height:50vh;">
+    <div class="container">
+      <div class="text-center" style="margin-bottom: var(--space-xl);">
+        <div class="notice-filter-bar" id="pageFilterBar" role="group" aria-label="Filter announcements">
+          <button type="button" class="notice-filter-btn active" data-filter="all">All</button>
+          <button type="button" class="notice-filter-btn" data-filter="holiday">Holidays</button>
+          <button type="button" class="notice-filter-btn" data-filter="special">Special</button>
+          <button type="button" class="notice-filter-btn" data-filter="note">Notes</button>
+        </div>
+      </div>
+
+      <div id="pinnedNoticeSlot"></div>
+      <div id="announcementsPageRoot"></div>
+    </div>
+  </section>
+
+  <!-- Newsletter Signup Band -->
+  <section class="newsletter-band" id="newsletter">
+    <div class="container">
+      <div class="newsletter-box">
+        <div>
+          <span class="section-label">Gentle Updates</span>
+          <h3>Stay Connected</h3>
+          <p>Receive holiday alerts and occasional Kendra notes by email. Unsubscribe anytime in one click.</p>
+        </div>
+        <form class="newsletter-form" id="newsletterForm">
+          <p style="display:none;" aria-hidden="true"><label>Leave blank <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+          <div class="newsletter-form__row">
+            <input type="text" name="name" placeholder="Name (optional)">
+            <input type="email" name="email" placeholder="your@email.com" required>
+          </div>
+          <div class="newsletter-form__foot">
+            <span class="newsletter-status" id="newsletterStatus" role="status" aria-live="polite"></span>
+            <button type="submit" class="btn btn--primary" style="padding:0.65rem 1.45rem;">Subscribe</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid footer__grid--slim">
+        <div class="footer__brand">
+          <div class="footer__brand-logo">
+            <img src="YYK_logo.png" alt="YYK">
+            <h3>Yajnavalkya Yoga Kendra</h3>
+          </div>
+          <p>#667, Soundarya Layout, Bengaluru, Karnataka 560073</p>
+        </div>
+        <div class="footer__col">
+          <h4>Walkthrough</h4>
+          <ul>
+            <li><a href="index.html#welcome">Welcome</a></li>
+            <li><a href="index.html#kendra">Our Kendra</a></li>
+            <li><a href="index.html#instructor">Instructor</a></li>
+            <li><a href="index.html#classes">Classes &amp; Offerings</a></li>
+          </ul>
+        </div>
+        <div class="footer__col">
+          <h4>Connect</h4>
+          <ul>
+            <li style="color: var(--color-sand); opacity: 0.85;">Mon – Fri · At Kendra &amp; Online</li>
+            <li><a href="tel:+919241381238" style="color: var(--color-muted-gold); font-weight: 600;">+91 92413 81238</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <p>&copy; 2026 Yajnavalkya Yoga Kendra · Soundarya Layout, Bengaluru.</p>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox__close">&times;</span>
+    <img src="" alt="">
+  </div>
+
+  <script src="js/main.js"></script>
+  <script src="js/announcements.js"></script>
+</body>
+</html>
