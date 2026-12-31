@@ -70,16 +70,22 @@ document.addEventListener('DOMContentLoaded', () => {
   revealElements.forEach(el => revealObserver.observe(el));
 
 
-  // ---- Smooth scroll for anchor links ----
+  // ---- Smooth scroll for anchor links (clears fixed nav + optional notice ribbon) ----
+  const getHeaderOffset = () => {
+    const navHeight = nav?.offsetHeight || 80;
+    const ribbon = document.getElementById('noticeRibbon');
+    const ribbonHeight = ribbon?.classList.contains('visible') ? ribbon.offsetHeight : 0;
+    return navHeight + ribbonHeight;
+  };
+
   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', (e) => {
       const target = document.querySelector(anchor.getAttribute('href'));
       if (target) {
         e.preventDefault();
-        const navHeight = nav?.offsetHeight || 80;
-        const targetPosition = target.getBoundingClientRect().top + window.scrollY - navHeight;
+        const targetPosition = target.getBoundingClientRect().top + window.scrollY - getHeaderOffset();
         window.scrollTo({
-          top: targetPosition,
+          top: Math.max(0, targetPosition),
           behavior: 'smooth'
         });
       }
@@ -214,8 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const dockDots = dockDotsContainer ? Array.from(dockDotsContainer.querySelectorAll('.dock-dot')) : [];
 
     const scrollToSection = (el) => {
-      const navHeight = nav?.offsetHeight || 80;
-      const y = el.getBoundingClientRect().top + window.scrollY - navHeight + 8;
+      const y = el.getBoundingClientRect().top + window.scrollY - getHeaderOffset() + 8;
       window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     };
 

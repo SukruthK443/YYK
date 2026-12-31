@@ -110,9 +110,12 @@
             </div>
           </div>
 
-          <div id="qPosterPreview" style="display:none; margin-bottom:1rem;">
+          <div id="qPosterPreview" style="display:none; margin-bottom:1.15rem;">
             <img src="" alt="Poster preview" style="max-height:150px; border-radius:8px; border:1px solid var(--color-border);">
-            <button type="button" class="desk-btn-sm" id="qClearPosterBtn" style="margin-top:0.45rem;">Remove image</button>
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-top:0.5rem;">
+              <small class="desk-hint" id="qPosterInfo" style="margin:0;"></small>
+              <button type="button" class="desk-btn-sm" id="qClearPosterBtn">Remove image</button>
+            </div>
           </div>
 
           <div class="desk-toggles" style="margin-bottom:1.25rem;">
@@ -124,7 +127,7 @@
               <span><strong>Include WhatsApp button</strong> on this notice</span>
               <input type="checkbox" id="qShowWa">
             </label>
-            <label class="desk-toggle">
+            <label class="desk-toggle" id="qSendNlRow">
               <span><strong>Also email newsletter subscribers</strong> when publishing</span>
               <input type="checkbox" id="qSendNl">
             </label>
@@ -149,7 +152,7 @@
     <section class="desk-panel" id="panel-studio">
       <div class="studio-layout">
         <div class="desk-card">
-          <h2>Uniform Poster Studio</h2>
+          <h2 id="studioHeading">Uniform Poster Studio</h2>
           <p class="desk-sub">Save your favorite styles as reusable presets, type in English or Kannada (ಕನ್ನಡ), and publish straight to the site &amp; newsletter.</p>
 
           <!-- Saved Presets -->
@@ -167,12 +170,13 @@
             </div>
             <div class="desk-fld">
               <label>Your Custom Saved Presets</label>
-              <div class="preset-chips" id="savedPresetsList" style="margin-bottom:0.65rem;">
-                <span style="font-size:0.82rem; color:#7A5B47;">No saved presets yet.</span>
+              <div class="preset-chips" id="savedPresetsList" style="margin-bottom:0.55rem;">
+                <span style="font-size:0.84rem; color:#7A5B47;">No saved presets yet.</span>
               </div>
-              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                <input type="text" id="presetNameInput" placeholder="Preset name (e.g., Monthly Holiday)" style="flex:1; min-width:190px; padding:0.52rem 0.78rem; border:1px solid rgba(189,153,87,0.4); border-radius:6px;">
-                <button type="button" class="btn btn--outline-dark" id="savePresetBtn" style="padding:0.5rem 1rem; font-size:0.74rem;">Save as Preset</button>
+              <small class="desk-hint" style="margin-bottom:0.75rem;">Click a preset name to load it, or × to remove it.</small>
+              <div class="desk-inline-row">
+                <input type="text" id="presetNameInput" placeholder="Preset name (e.g., Monthly Holiday)" style="flex:1; min-width:200px;">
+                <button type="button" class="btn btn--outline-dark" id="savePresetBtn" style="padding:0.65rem 1.15rem; font-size:0.74rem;">Save as Preset</button>
               </div>
             </div>
           </div>
@@ -291,14 +295,17 @@
             <div class="studio-group__title">3. Text (English, ಕನ್ನಡ or Sanskrit)</div>
             <div class="desk-row-3">
               <div class="desk-fld">
-                <label for="stNoticeType">Notice Type</label>
+                <label for="stNoticeType">Category</label>
                 <select id="stNoticeType">
-                  <option value="holiday" selected>Holiday Notice</option>
-                  <option value="special">Special Class</option>
-                  <option value="note">Notice / Update</option>
+                  <option value="holiday" selected>Holiday</option>
+                  <option value="special">Special</option>
+                  <option value="note">Note / Update</option>
                 </select>
               </div>
-              <div class="desk-fld"><label for="stBadge">Badge</label><input type="text" id="stBadge" value="Holiday Notice"></div>
+              <div class="desk-fld">
+                <label for="stBadge">Badge Text</label>
+                <input type="text" id="stBadge" value="Holiday Notice">
+              </div>
               <div class="desk-fld"><label for="stPriceBadge">Highlight Pill (Optional)</label><input type="text" id="stPriceBadge" placeholder="e.g., Open to All"></div>
             </div>
             <div class="desk-row-2">
@@ -337,7 +344,7 @@
             <div class="desk-toggles">
               <label class="desk-toggle"><span><strong>Pin to top ribbon</strong> when published</span><input type="checkbox" id="stPinRibbon"></label>
               <label class="desk-toggle"><span><strong>Include WhatsApp button</strong> on this notice</span><input type="checkbox" id="stShowWa"></label>
-              <label class="desk-toggle"><span><strong>Also email newsletter subscribers</strong></span><input type="checkbox" id="stSendNl"></label>
+              <label class="desk-toggle" id="stSendNlRow"><span><strong>Also email newsletter subscribers</strong></span><input type="checkbox" id="stSendNl"></label>
             </div>
           </div>
         </div>
@@ -350,6 +357,7 @@
           </div>
           <div class="studio-actions">
             <button type="button" class="btn btn--primary" id="stPublishBtn">Publish Poster to Website</button>
+            <button type="button" class="desk-btn-sm" id="stCancelEditBtn" style="display:none;">Cancel Edit</button>
             <div class="desk-row-2">
               <button type="button" class="btn btn--outline-dark" id="stDownloadBtn" style="padding:0.6rem 1rem; font-size:0.74rem;">Download PNG ↓</button>
               <button type="button" class="desk-btn-sm desk-btn-sm--wa" id="stCopyWaBtn" style="padding:0.6rem 1rem;">Copy WA Text</button>
@@ -397,10 +405,10 @@
         <div class="desk-card">
           <h2>Subscribers</h2>
           <p class="desk-sub">Add students manually or remove addresses anytime.</p>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem;">
-            <input type="text" id="nlAddName" placeholder="Name (optional)" style="flex:0.8; min-width:120px; padding:0.55rem 0.75rem; border:1px solid rgba(189,153,87,0.4); border-radius:6px;">
-            <input type="email" id="nlAddEmail" placeholder="student@email.com" style="flex:1.2; min-width:170px; padding:0.55rem 0.75rem; border:1px solid rgba(189,153,87,0.4); border-radius:6px;">
-            <button type="button" class="btn btn--outline-dark" id="nlAddBtn" style="padding:0.52rem 1rem; font-size:0.74rem;">+ Add</button>
+          <div class="desk-inline-row" style="margin-bottom:1.15rem;">
+            <input type="text" id="nlAddName" placeholder="Name (optional)" style="flex:0.8; min-width:120px;">
+            <input type="email" id="nlAddEmail" placeholder="student@email.com" style="flex:1.2; min-width:170px;">
+            <button type="button" class="btn btn--outline-dark" id="nlAddBtn" style="padding:0.65rem 1.1rem; font-size:0.74rem;">+ Add</button>
           </div>
           <div style="max-height:260px; overflow-y:auto;">
             <table class="nl-table">
@@ -477,18 +485,83 @@
         }
       }
 
-      document.getElementById('pinLoginBtn').addEventListener('click', async () => {
-        pinErr.textContent = '';
-        const pin = pinInput.value.trim();
-        if (!pin) { pinErr.textContent = 'Please enter your code.'; return; }
-        const r = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ pin }) });
-        if (r.ok) {
-          pinInput.value = '';
-          gate.classList.add('unlocked');
-          loadAllData();
-        } else {
-          pinErr.textContent = r.data.error || 'Incorrect code.';
+      async function runBusy(btn, busyLabel, fn) {
+        if (!btn || btn.disabled) return;
+        const prev = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = busyLabel;
+        try {
+          const nextLabel = await fn();
+          btn.textContent = typeof nextLabel === 'string' ? nextLabel : prev;
+        } catch (err) {
+          btn.textContent = prev;
+          toast((err && err.message) || 'Network error — please try again.');
+        } finally {
+          btn.disabled = false;
         }
+      }
+
+      async function compressImageFile(file) {
+        if (!file || !String(file.type || '').startsWith('image/')) {
+          throw new Error('Please choose a valid image file.');
+        }
+        const rawDataUrl = await new Promise((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => resolve(String(r.result || ''));
+          r.onerror = () => reject(new Error('Could not read image file.'));
+          r.readAsDataURL(file);
+        });
+        const base64Bytes = (url) => {
+          const idx = url.indexOf(',');
+          return idx === -1 ? 0 : Math.ceil((url.length - idx - 1) * 0.75);
+        };
+        const img = await new Promise((resolve, reject) => {
+          const el = new Image();
+          el.onload = () => resolve(el);
+          el.onerror = () => reject(new Error('Could not load image file.'));
+          el.src = rawDataUrl;
+        });
+        const origBytes = base64Bytes(rawDataUrl);
+        if (origBytes <= 1.1 * 1024 * 1024 && img.width <= 1600 && img.height <= 1600 && /^data:image\/(jpeg|png|webp);/i.test(rawDataUrl)) {
+          return { dataUrl: rawDataUrl, bytes: origBytes, resized: false };
+        }
+        const encode = (limit, quality) => {
+          const scale = Math.min(1, limit / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          return c.toDataURL('image/jpeg', quality);
+        };
+        let out = encode(1440, 0.84);
+        if (base64Bytes(out) > 1.8 * 1024 * 1024) out = encode(1200, 0.76);
+        if (base64Bytes(out) > 1.9 * 1024 * 1024) out = encode(1000, 0.68);
+        const outBytes = base64Bytes(out);
+        if (outBytes > 1.95 * 1024 * 1024) {
+          throw new Error('Image is still over 2 MB after resizing. Please try a smaller photo.');
+        }
+        return { dataUrl: out, bytes: outBytes, resized: true };
+      }
+
+      document.getElementById('pinLoginBtn').addEventListener('click', (e) => {
+        runBusy(e.currentTarget, 'Signing in...', async () => {
+          pinErr.textContent = '';
+          const pin = pinInput.value.trim();
+          if (!pin) { pinErr.textContent = 'Please enter your code.'; return; }
+          const r = await api('/api/admin/login', { method: 'POST', body: JSON.stringify({ pin }) });
+          if (r.ok) {
+            pinInput.value = '';
+            gate.classList.add('unlocked');
+            loadAllData();
+          } else {
+            pinErr.textContent = r.data.error || 'Incorrect code.';
+          }
+        });
       });
       pinInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') document.getElementById('pinLoginBtn').click();
@@ -514,6 +587,10 @@
       let notices = [];
       let qType = 'holiday';
       let qPosterDataUrl = '';
+      let qRemovePoster = false;
+      let qImagePending = false;
+      let editingPosterId = '';
+      let editingPosterActive = true;
 
       function loadAllData() {
         loadNotices();
@@ -529,27 +606,46 @@
         });
       });
 
-      document.getElementById('qPosterFile').addEventListener('change', (e) => {
+      document.getElementById('qPosterFile').addEventListener('change', async (e) => {
         const f = e.target.files?.[0];
         if (!f) return;
-        const r = new FileReader();
-        r.onload = () => {
-          qPosterDataUrl = r.result;
-          const p = document.getElementById('qPosterPreview');
-          p.style.display = 'block';
+        const p = document.getElementById('qPosterPreview');
+        const info = document.getElementById('qPosterInfo');
+        const saveBtn = document.getElementById('qSaveBtn');
+        qImagePending = true;
+        saveBtn.disabled = true;
+        info.textContent = 'Optimizing image...';
+        p.style.display = 'block';
+        try {
+          const res = await compressImageFile(f);
+          qPosterDataUrl = res.dataUrl;
+          qRemovePoster = false;
           p.querySelector('img').src = qPosterDataUrl;
-        };
-        r.readAsDataURL(f);
+          info.textContent = `Ready · ${Math.max(1, Math.round(res.bytes / 1024))} KB${res.resized ? ' (resized)' : ''}`;
+        } catch (err) {
+          qPosterDataUrl = '';
+          e.target.value = '';
+          p.style.display = 'none';
+          info.textContent = '';
+          toast(err.message || 'Could not process image.');
+        } finally {
+          qImagePending = false;
+          saveBtn.disabled = false;
+        }
       });
       document.getElementById('qClearPosterBtn').addEventListener('click', () => {
         qPosterDataUrl = '';
+        qRemovePoster = Boolean(document.getElementById('editingNoticeId').value);
         document.getElementById('qPosterFile').value = '';
+        document.getElementById('qPosterInfo').textContent = '';
         document.getElementById('qPosterPreview').style.display = 'none';
       });
 
       function resetQuickForm() {
         document.getElementById('editingNoticeId').value = '';
         document.getElementById('quickHeading').textContent = 'Share a New Notice';
+        document.getElementById('qSaveBtn').textContent = 'Publish Notice';
+        document.getElementById('qSendNlRow').style.display = '';
         document.getElementById('qTitle').value = '';
         document.getElementById('qMessage').value = '';
         document.getElementById('qEventDate').value = '';
@@ -562,44 +658,51 @@
         document.getElementById('qActive').checked = true;
         document.getElementById('qCancelEditBtn').style.display = 'none';
         qPosterDataUrl = '';
+        qRemovePoster = false;
         document.getElementById('qPosterFile').value = '';
+        document.getElementById('qPosterInfo').textContent = '';
         document.getElementById('qPosterPreview').style.display = 'none';
       }
       document.getElementById('qCancelEditBtn').addEventListener('click', resetQuickForm);
 
-      document.getElementById('qSaveBtn').addEventListener('click', async () => {
-        const title = document.getElementById('qTitle').value.trim();
-        if (!title) { toast('Please enter a headline first.'); return; }
+      document.getElementById('qSaveBtn').addEventListener('click', (e) => {
+        if (qImagePending) { toast('Please wait while the image finishes optimizing.'); return; }
         const editId = document.getElementById('editingNoticeId').value;
-        const payload = {
-          type: qType,
-          badge: '',
-          title,
-          message: document.getElementById('qMessage').value.trim() || title,
-          eventDate: document.getElementById('qEventDate').value,
-          eventTime: document.getElementById('qEventTime').value.trim(),
-          expiresAt: document.getElementById('qExpiresAt').value,
-          mode: document.getElementById('qMode').value.trim(),
-          pinned: document.getElementById('qPinned').checked,
-          showWhatsApp: document.getElementById('qShowWa').checked,
-          sendNewsletter: document.getElementById('qSendNl').checked,
-          active: document.getElementById('qActive').checked
-        };
-        if (qPosterDataUrl) payload.posterDataUrl = qPosterDataUrl;
+        runBusy(e.currentTarget, editId ? 'Saving...' : 'Publishing...', async () => {
+          const title = document.getElementById('qTitle').value.trim();
+          if (!title) { toast('Please enter a headline first.'); return; }
+          const payload = {
+            type: qType,
+            badge: '',
+            title,
+            message: document.getElementById('qMessage').value.trim() || title,
+            eventDate: document.getElementById('qEventDate').value,
+            eventTime: document.getElementById('qEventTime').value.trim(),
+            expiresAt: document.getElementById('qExpiresAt').value,
+            mode: document.getElementById('qMode').value.trim(),
+            pinned: document.getElementById('qPinned').checked,
+            showWhatsApp: document.getElementById('qShowWa').checked,
+            active: document.getElementById('qActive').checked
+          };
+          if (!editId) payload.sendNewsletter = document.getElementById('qSendNl').checked;
+          if (qPosterDataUrl) payload.posterDataUrl = qPosterDataUrl;
+          else if (editId && qRemovePoster) payload.removePoster = true;
 
-        const r = editId
-          ? await api(`/api/admin/notices/${editId}`, { method: 'PUT', body: JSON.stringify(payload) })
-          : await api('/api/admin/notices', { method: 'POST', body: JSON.stringify(payload) });
+          const r = editId
+            ? await api(`/api/admin/notices/${encodeURIComponent(editId)}`, { method: 'PUT', body: JSON.stringify(payload) })
+            : await api('/api/admin/notices', { method: 'POST', body: JSON.stringify(payload) });
 
-        if (!r.ok) { toast(r.data.error || 'Could not save notice.'); return; }
-        let msg = editId ? 'Notice updated!' : 'Published to website!';
-        if (r.data.newsletterResult) {
-          msg += ` Newsletter sent to ${r.data.newsletterResult.sent || 0} subscribers.`;
-        }
-        toast(msg);
-        resetQuickForm();
-        loadNotices();
-        loadNewsletter();
+          if (!r.ok) { toast(r.data.error || 'Could not save notice.'); return; }
+          let msg = editId ? 'Notice updated!' : 'Published to website!';
+          if (r.data.newsletterResult) {
+            msg += ` Newsletter sent to ${r.data.newsletterResult.sent || 0} subscribers.`;
+          }
+          toast(msg);
+          resetQuickForm();
+          loadNotices();
+          loadNewsletter();
+          return 'Publish Notice';
+        });
       });
 
       document.getElementById('qGoStudioBtn').addEventListener('click', () => {
@@ -704,6 +807,7 @@
         stBgPhoto = o.bgPhoto || 'none';
         document.querySelectorAll('#stTemplates .studio-tpl-btn').forEach(b => b.classList.toggle('active', b.dataset.tpl === stTemplate));
         document.querySelectorAll('#stAccents .studio-accent-dot').forEach(d => d.classList.toggle('active', d.dataset.color.toLowerCase() === stAccent.toLowerCase()));
+        document.querySelectorAll('#stBgGrid .studio-bg-btn').forEach(x => x.classList.toggle('active', x.dataset.bg === stBgPhoto));
         document.getElementById('stCustomColor').value = stAccent;
         document.getElementById('stFormat').value = o.format || 'portrait';
         document.getElementById('stFontMood').value = o.fontMood || 'serif';
@@ -830,9 +934,9 @@
           return;
         }
         box.innerHTML = presets.map(p => `
-          <span class="preset-chip">
-            <button type="button" data-load-preset="${esc(p.id)}" style="font-weight:700; color:inherit;">${esc(p.name)}</button>
-            <button type="button" class="preset-chip__del" data-del-preset="${esc(p.id)}" title="Delete preset">&times;</button>
+          <span class="preset-chip preset-chip--saved">
+            <button type="button" class="preset-chip__load" data-load-preset="${esc(p.id)}">${esc(p.name)}</button>
+            <button type="button" class="preset-chip__del" data-del-preset="${esc(p.id)}" aria-label="Remove preset ${esc(p.name)}" title="Remove preset">&times;</button>
           </span>
         `).join('');
         box.querySelectorAll('[data-load-preset]').forEach(btn => btn.addEventListener('click', () => {
@@ -841,30 +945,41 @@
         }));
         box.querySelectorAll('[data-del-preset]').forEach(btn => btn.addEventListener('click', async () => {
           const id = btn.dataset.delPreset;
-          await api(`/api/admin/presets/${id}`, { method: 'DELETE' });
+          const found = presets.find(x => x.id === id);
+          if (!found) return;
+          if (!confirm(`Remove saved preset "${found.name}"?`)) return;
+          if (!String(id).startsWith('lp-')) {
+            const r = await api(`/api/admin/presets/${encodeURIComponent(id)}`, { method: 'DELETE' });
+            if (!r.ok) {
+              toast(r.data.error || 'Could not remove preset. Please sign in again.');
+              return;
+            }
+          }
           presets = presets.filter(x => x.id !== id);
           try { localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(presets)); } catch {}
           renderSavedPresets();
-          toast('Preset deleted.');
+          toast(`Removed preset "${found.name}".`);
         }));
       }
-      document.getElementById('savePresetBtn').addEventListener('click', async () => {
-        const name = document.getElementById('presetNameInput').value.trim();
-        if (!name) { toast('Give your preset a short name first.'); return; }
-        const config = getOpts();
-        // Exclude large inline data URLs from preset so presets stay tiny & fast
-        if (String(config.bgPhoto || '').startsWith('data:')) config.bgPhoto = 'none';
-        config.cornerImage = '';
-        const r = await api('/api/admin/presets', { method: 'POST', body: JSON.stringify({ name, config }) });
-        if (r.ok && r.data.preset) {
-          presets.unshift(r.data.preset);
-        } else {
-          presets.unshift({ id: 'lp-' + Date.now(), name, config });
-          try { localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(presets)); } catch {}
-        }
-        document.getElementById('presetNameInput').value = '';
-        renderSavedPresets();
-        toast(`Saved preset "${name}"!`);
+      document.getElementById('savePresetBtn').addEventListener('click', (e) => {
+        runBusy(e.currentTarget, 'Saving...', async () => {
+          const name = document.getElementById('presetNameInput').value.trim();
+          if (!name) { toast('Give your preset a short name first.'); return; }
+          const config = getOpts();
+          // Exclude large inline data URLs from preset so presets stay tiny & fast
+          if (String(config.bgPhoto || '').startsWith('data:')) config.bgPhoto = 'none';
+          config.cornerImage = '';
+          const r = await api('/api/admin/presets', { method: 'POST', body: JSON.stringify({ name, config }) });
+          if (r.ok && r.data.preset) {
+            presets.unshift(r.data.preset);
+          } else {
+            presets.unshift({ id: 'lp-' + Date.now(), name, config });
+            try { localStorage.setItem(LOCAL_PRESETS_KEY, JSON.stringify(presets)); } catch {}
+          }
+          document.getElementById('presetNameInput').value = '';
+          renderSavedPresets();
+          toast(`Saved preset "${name}"!`);
+        });
       });
 
       document.getElementById('stDownloadBtn').addEventListener('click', async () => {
@@ -898,24 +1013,90 @@
         catch { toast('Copy blocked by browser.'); }
       });
 
-      document.getElementById('stPublishBtn').addEventListener('click', async () => {
-        const opts = getOpts();
-        await window.YYKPosterRenderer.draw(canvas, opts, { scale: 1 });
-        let posterDataUrl = '';
-        try {
-          posterDataUrl = canvas.toDataURL('image/jpeg', 0.86);
-        } catch {
-          toast('Could not encode poster image.');
+      function resetPosterEdit() {
+        editingPosterId = '';
+        editingPosterActive = true;
+        document.getElementById('studioHeading').textContent = 'Uniform Poster Studio';
+        document.getElementById('stPublishBtn').textContent = 'Publish Poster to Website';
+        document.getElementById('stCancelEditBtn').style.display = 'none';
+        document.getElementById('stSendNl').checked = false;
+        document.getElementById('stSendNlRow').style.display = '';
+      }
+      document.getElementById('stCancelEditBtn').addEventListener('click', resetPosterEdit);
+
+      function openNoticeForEdit(n) {
+        if (!n) return;
+        if (n.posterMeta && typeof n.posterMeta === 'object') {
+          editingPosterId = n.id;
+          editingPosterActive = n.active !== false;
+          document.getElementById('studioHeading').textContent = 'Edit Poster Notice';
+          document.getElementById('stPublishBtn').textContent = 'Save Poster Changes';
+          document.getElementById('stCancelEditBtn').style.display = 'inline-flex';
+          document.getElementById('stSendNl').checked = false;
+          document.getElementById('stSendNlRow').style.display = 'none';
+          document.getElementById('stPinRibbon').checked = Boolean(n.pinned);
+          document.getElementById('stShowWa').checked = Boolean(n.showWhatsApp);
+          applyOpts({
+            ...n.posterMeta,
+            noticeType: n.posterMeta.noticeType || noticeDisplayType(n),
+            badge: typeof n.badge === 'string' && n.badge ? n.badge : (n.posterMeta.badge || '')
+          });
+          switchTab('studio');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
-        const noticeType = document.getElementById('stNoticeType').value || inferNoticeType(opts.badge, opts.title) || 'note';
-        const safeMeta = { ...opts, noticeType };
-        if (String(safeMeta.bgPhoto || '').startsWith('data:')) safeMeta.bgPhoto = 'none';
-        safeMeta.cornerImage = '';
+        document.getElementById('editingNoticeId').value = n.id;
+        document.getElementById('quickHeading').textContent = 'Edit Notice';
+        document.getElementById('qSaveBtn').textContent = 'Save Changes';
+        document.getElementById('qCancelEditBtn').style.display = 'inline-flex';
+        document.getElementById('qSendNl').checked = false;
+        document.getElementById('qSendNlRow').style.display = 'none';
+        qType = n.type || 'note';
+        document.querySelectorAll('#qTypeGrid .desk-type-btn').forEach(b => b.classList.toggle('active', b.dataset.type === qType));
+        document.getElementById('qTitle').value = n.title || '';
+        document.getElementById('qMessage').value = n.message || '';
+        document.getElementById('qEventDate').value = n.eventDate || '';
+        document.getElementById('qEventTime').value = n.eventTime || '';
+        document.getElementById('qExpiresAt').value = n.expiresAt || '';
+        document.getElementById('qMode').value = n.mode || '';
+        document.getElementById('qPinned').checked = Boolean(n.pinned);
+        document.getElementById('qShowWa').checked = Boolean(n.showWhatsApp);
+        document.getElementById('qActive').checked = n.active !== false;
+        qPosterDataUrl = '';
+        qRemovePoster = false;
+        document.getElementById('qPosterFile').value = '';
+        const p = document.getElementById('qPosterPreview');
+        if (n.posterUrl) {
+          p.style.display = 'block';
+          p.querySelector('img').src = n.posterUrl;
+          document.getElementById('qPosterInfo').textContent = 'Current image attached';
+        } else {
+          p.style.display = 'none';
+          document.getElementById('qPosterInfo').textContent = '';
+        }
+        switchTab('quick');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
 
-        const r = await api('/api/admin/notices', {
-          method: 'POST',
-          body: JSON.stringify({
+      document.getElementById('stPublishBtn').addEventListener('click', (e) => {
+        const isEditing = Boolean(editingPosterId);
+        const targetId = editingPosterId;
+        runBusy(e.currentTarget, isEditing ? 'Saving...' : 'Publishing...', async () => {
+          const opts = getOpts();
+          await window.YYKPosterRenderer.draw(canvas, opts, { scale: 1 });
+          let posterDataUrl = '';
+          try {
+            posterDataUrl = canvas.toDataURL('image/jpeg', 0.86);
+          } catch {
+            toast('Could not encode poster image.');
+            return;
+          }
+          const noticeType = document.getElementById('stNoticeType').value || inferNoticeType(opts.badge, opts.title) || 'note';
+          const safeMeta = { ...opts, noticeType };
+          if (String(safeMeta.bgPhoto || '').startsWith('data:')) safeMeta.bgPhoto = 'none';
+          safeMeta.cornerImage = '';
+
+          const payload = {
             type: noticeType,
             badge: opts.badge,
             title: opts.title || 'YYK Announcement',
@@ -924,18 +1105,24 @@
             mode: opts.modeLine,
             pinned: document.getElementById('stPinRibbon').checked,
             showWhatsApp: document.getElementById('stShowWa').checked,
-            sendNewsletter: document.getElementById('stSendNl').checked,
-            active: true,
+            active: isEditing ? editingPosterActive : true,
             posterDataUrl,
             posterMeta: safeMeta
-          })
+          };
+          if (!isEditing) payload.sendNewsletter = document.getElementById('stSendNl').checked;
+
+          const r = isEditing
+            ? await api(`/api/admin/notices/${encodeURIComponent(targetId)}`, { method: 'PUT', body: JSON.stringify(payload) })
+            : await api('/api/admin/notices', { method: 'POST', body: JSON.stringify(payload) });
+          if (!r.ok) { toast(r.data.error || 'Could not save poster.'); return; }
+          let msg = isEditing ? 'Poster updated!' : 'Poster published live!';
+          if (r.data.newsletterResult) msg += ` Emailed ${r.data.newsletterResult.sent || 0} subscribers.`;
+          toast(msg);
+          if (isEditing) resetPosterEdit();
+          loadNotices();
+          loadNewsletter();
+          return 'Publish Poster to Website';
         });
-        if (!r.ok) { toast(r.data.error || 'Could not publish poster.'); return; }
-        let msg = 'Poster published live!';
-        if (r.data.newsletterResult) msg += ` Emailed ${r.data.newsletterResult.sent || 0} subscribers.`;
-        toast(msg);
-        loadNotices();
-        loadNewsletter();
       });
 
       // ---- Live Notices List ----
@@ -966,6 +1153,7 @@
               <p>${esc((n.message || '').slice(0, 110))}</p>
             </div>
             <div class="manage-btns">
+              <button type="button" class="desk-btn-sm" data-nact="edit" data-id="${esc(n.id)}">Edit</button>
               <button type="button" class="desk-btn-sm" data-nact="pin" data-id="${esc(n.id)}">${n.pinned ? 'Unpin' : 'Pin Top'}</button>
               <button type="button" class="desk-btn-sm" data-nact="toggle" data-id="${esc(n.id)}">${n.active ? 'Hide' : 'Show'}</button>
               <button type="button" class="desk-btn-sm" data-nact="wa" data-id="${esc(n.id)}">${n.showWhatsApp ? 'WA Off' : 'WA On'}</button>
@@ -976,30 +1164,43 @@
         `;
         }).join('');
 
-        box.querySelectorAll('[data-nact]').forEach(btn => btn.addEventListener('click', async () => {
+        box.querySelectorAll('[data-nact]').forEach(btn => btn.addEventListener('click', () => {
           const act = btn.dataset.nact;
           const id = btn.dataset.id;
           const n = notices.find(x => x.id === id);
           if (!n) return;
-          if (act === 'pin') {
-            await api(`/api/admin/notices/${id}`, { method: 'PUT', body: JSON.stringify({ pinned: !n.pinned }) });
-            toast(!n.pinned ? 'Pinned to top ribbon.' : 'Removed from ribbon.');
-          } else if (act === 'toggle') {
-            await api(`/api/admin/notices/${id}`, { method: 'PUT', body: JSON.stringify({ active: !n.active }) });
-          } else if (act === 'wa') {
-            await api(`/api/admin/notices/${id}`, { method: 'PUT', body: JSON.stringify({ showWhatsApp: !n.showWhatsApp }) });
-            toast(!n.showWhatsApp ? 'WhatsApp button enabled for this notice.' : 'WhatsApp button removed.');
-          } else if (act === 'email') {
-            const r = await api('/api/admin/newsletter/send', { method: 'POST', body: JSON.stringify({ noticeId: id }) });
-            toast(r.ok ? `Sent to ${r.data.sent || 0} subscribers!` : (r.data.error || 'Send failed.'));
-            loadNewsletter();
+          if (act === 'edit') {
+            openNoticeForEdit(n);
             return;
-          } else if (act === 'del') {
-            if (!confirm(`Delete "${n.title}"?`)) return;
-            await api(`/api/admin/notices/${id}`, { method: 'DELETE' });
-            toast('Deleted.');
           }
-          loadNotices();
+          const busyText = act === 'email' ? 'Sending...' : (act === 'del' ? 'Deleting...' : 'Saving...');
+          runBusy(btn, busyText, async () => {
+            if (act === 'pin') {
+              const r = await api(`/api/admin/notices/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ pinned: !n.pinned }) });
+              if (!r.ok) { toast(r.data.error || 'Could not update pin.'); return; }
+              toast(!n.pinned ? 'Pinned to top ribbon.' : 'Removed from ribbon.');
+            } else if (act === 'toggle') {
+              const r = await api(`/api/admin/notices/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ active: !n.active }) });
+              if (!r.ok) { toast(r.data.error || 'Could not update notice.'); return; }
+            } else if (act === 'wa') {
+              const r = await api(`/api/admin/notices/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ showWhatsApp: !n.showWhatsApp }) });
+              if (!r.ok) { toast(r.data.error || 'Could not update notice.'); return; }
+              toast(!n.showWhatsApp ? 'WhatsApp button enabled for this notice.' : 'WhatsApp button removed.');
+            } else if (act === 'email') {
+              const r = await api('/api/admin/newsletter/send', { method: 'POST', body: JSON.stringify({ noticeId: id }) });
+              toast(r.ok ? `Sent to ${r.data.sent || 0} subscribers!` : (r.data.error || 'Send failed.'));
+              loadNewsletter();
+              return;
+            } else if (act === 'del') {
+              if (!confirm(`Delete "${n.title}"?`)) return;
+              const r = await api(`/api/admin/notices/${encodeURIComponent(id)}`, { method: 'DELETE' });
+              if (!r.ok) { toast(r.data.error || 'Could not delete notice.'); return; }
+              if (document.getElementById('editingNoticeId').value === id) resetQuickForm();
+              if (editingPosterId === id) resetPosterEdit();
+              toast('Deleted.');
+            }
+            loadNotices();
+          });
         }));
       }
 
@@ -1036,42 +1237,46 @@
           : 'No emails sent yet.';
       }
 
-      document.getElementById('nlAddBtn').addEventListener('click', async () => {
-        const email = document.getElementById('nlAddEmail').value.trim();
-        const name = document.getElementById('nlAddName').value.trim();
-        if (!email) return;
-        const r = await api('/api/admin/newsletter/subscribers', { method: 'POST', body: JSON.stringify({ name, email }) });
-        if (!r.ok) { toast(r.data.error || 'Could not add email.'); return; }
-        document.getElementById('nlAddEmail').value = '';
-        document.getElementById('nlAddName').value = '';
-        toast('Subscriber added!');
-        loadNewsletter();
+      document.getElementById('nlAddBtn').addEventListener('click', (e) => {
+        runBusy(e.currentTarget, 'Adding...', async () => {
+          const email = document.getElementById('nlAddEmail').value.trim();
+          const name = document.getElementById('nlAddName').value.trim();
+          if (!email) return;
+          const r = await api('/api/admin/newsletter/subscribers', { method: 'POST', body: JSON.stringify({ name, email }) });
+          if (!r.ok) { toast(r.data.error || 'Could not add email.'); return; }
+          document.getElementById('nlAddEmail').value = '';
+          document.getElementById('nlAddName').value = '';
+          toast('Subscriber added!');
+          loadNewsletter();
+        });
       });
 
-      document.getElementById('nlSendBtn').addEventListener('click', async () => {
-        const subject = document.getElementById('nlSubject').value.trim();
-        const message = document.getElementById('nlMessage').value.trim();
-        if (!subject || !message) { toast('Please add both subject and message.'); return; }
-        if (!confirm(`Send "${subject}" to all active subscribers?`)) return;
-        const r = await api('/api/admin/newsletter/send', {
-          method: 'POST',
-          body: JSON.stringify({
-            badge: document.getElementById('nlBadge').value.trim(),
-            subject,
-            heading: document.getElementById('nlHeading').value.trim() || subject,
-            message,
-            showWhatsApp: document.getElementById('nlShowWa').checked
-          })
+      document.getElementById('nlSendBtn').addEventListener('click', (e) => {
+        runBusy(e.currentTarget, 'Sending...', async () => {
+          const subject = document.getElementById('nlSubject').value.trim();
+          const message = document.getElementById('nlMessage').value.trim();
+          if (!subject || !message) { toast('Please add both subject and message.'); return; }
+          if (!confirm(`Send "${subject}" to all active subscribers?`)) return;
+          const r = await api('/api/admin/newsletter/send', {
+            method: 'POST',
+            body: JSON.stringify({
+              badge: document.getElementById('nlBadge').value.trim(),
+              subject,
+              heading: document.getElementById('nlHeading').value.trim() || subject,
+              message,
+              showWhatsApp: document.getElementById('nlShowWa').checked
+            })
+          });
+          if (r.ok) {
+            toast(`Newsletter sent to ${r.data.sent || 0} subscribers!`);
+            document.getElementById('nlSubject').value = '';
+            document.getElementById('nlHeading').value = '';
+            document.getElementById('nlMessage').value = '';
+            loadNewsletter();
+          } else {
+            toast(r.data.error || 'Could not send newsletter.');
+          }
         });
-        if (r.ok) {
-          toast(`Newsletter sent to ${r.data.sent || 0} subscribers!`);
-          document.getElementById('nlSubject').value = '';
-          document.getElementById('nlHeading').value = '';
-          document.getElementById('nlMessage').value = '';
-          loadNewsletter();
-        } else {
-          toast(r.data.error || 'Could not send newsletter.');
-        }
       });
 
       checkSession();
