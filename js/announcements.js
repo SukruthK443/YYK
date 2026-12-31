@@ -38,10 +38,31 @@
     return 'Notice';
   }
 
+  function noticeType(n) {
+    if (!n) return 'note';
+    if (typeof n.badge === 'undefined' && n.posterMeta && n.posterMeta.badge) {
+      const b = String(n.posterMeta.badge);
+      if (/holiday|closed|no class|ರಜೆ|ರಜಾ/i.test(b)) return 'holiday';
+      if (/note|notice|update|reminder|timing|schedule|info|alert|ಸೂಚನೆ|ಮಾಹಿತಿ/i.test(b)) return 'note';
+    }
+    return n.type || 'note';
+  }
+
+  function noticeBadge(n) {
+    const custom = n && (n.badge || (n.posterMeta && n.posterMeta.badge));
+    return String(custom || '').trim() || typeLabel(noticeType(n));
+  }
+
   function typeClass(t) {
     if (t === 'holiday') return 'notice-badge--holiday';
     if (t === 'special') return 'notice-badge--special';
     return 'notice-badge--note';
+  }
+
+  function ribbonTagClass(t) {
+    if (t === 'holiday') return 'notice-ribbon__tag--holiday';
+    if (t === 'special') return 'notice-ribbon__tag--special';
+    return 'notice-ribbon__tag--note';
   }
 
   function formatDateTile(dateStr) {
@@ -105,10 +126,11 @@
       return;
     }
 
+    const pinnedType = noticeType(pinned);
     ribbon.innerHTML = `
       <div class="notice-ribbon__inner">
         <div class="notice-ribbon__left">
-          <span class="notice-ribbon__tag">${esc(typeLabel(pinned.type))}</span>
+          <span class="notice-ribbon__tag ${ribbonTagClass(pinnedType)}">${esc(noticeBadge(pinned))}</span>
           <span class="notice-ribbon__text"><strong>${esc(pinned.title)}</strong>${pinned.message ? ` — ${esc(pinned.message)}` : ''}</span>
         </div>
         <div class="notice-ribbon__actions">
@@ -202,7 +224,7 @@
     if (!box) return;
     const list = drawerFilter === 'all'
       ? cachedNotices
-      : cachedNotices.filter(n => n.type === drawerFilter);
+      : cachedNotices.filter(n => noticeType(n) === drawerFilter);
 
     if (!list.length) {
       box.innerHTML = `<p style="text-align:center; color:#7A5B47; padding:2.5rem 0.5rem;">No active announcements right now. Regular Mon–Fri batches run as scheduled.</p>`;
@@ -210,6 +232,7 @@
     }
 
     box.innerHTML = list.map(n => {
+      const nType = noticeType(n);
       const dt = formatDateTile(n.eventDate);
       const waHtml = n.showWhatsApp
         ? `<a href="${waUrl(n)}" target="_blank" rel="noopener" class="drawer-item__wa">WhatsApp →</a>`
@@ -219,7 +242,7 @@
         <div>
           <div class="notice-card__tags">
             ${n.pinned ? '<span class="notice-badge notice-badge--pin">Pinned</span>' : ''}
-            <span class="notice-badge ${typeClass(n.type)}">${esc(typeLabel(n.type))}</span>
+            <span class="notice-badge ${typeClass(nType)}">${esc(noticeBadge(n))}</span>
           </div>
           <h4>${esc(n.title)}</h4>
           <p>${esc(n.message)}</p>
@@ -228,7 +251,7 @@
       `;
       if (n.posterUrl) {
         return `
-          <div class="drawer-item ${n.type === 'holiday' ? 'drawer-item--holiday' : ''}">
+          <div class="drawer-item ${nType === 'holiday' ? 'drawer-item--holiday' : ''}">
             <div class="drawer-item__grid">
               <div class="drawer-item__thumb" data-poster-src="${esc(n.posterUrl)}" data-poster-alt="${esc(n.title)}" title="Click to enlarge">
                 <img src="${esc(n.posterUrl)}" alt="${esc(n.title)}" loading="lazy">
@@ -238,7 +261,7 @@
           </div>
         `;
       }
-      return `<div class="drawer-item ${n.type === 'holiday' ? 'drawer-item--holiday' : ''}">${bodyHtml}</div>`;
+      return `<div class="drawer-item ${nType === 'holiday' ? 'drawer-item--holiday' : ''}">${bodyHtml}</div>`;
     }).join('');
 
     box.querySelectorAll('[data-poster-src]').forEach(el => {
@@ -261,7 +284,7 @@
     const pinnedSlot = document.getElementById('pinnedNoticeSlot');
     const filtered = pageFilter === 'all'
       ? cachedNotices
-      : cachedNotices.filter(n => n.type === pageFilter);
+      : cachedNotices.filter(n => noticeType(n) === pageFilter);
 
     const pinned = pageFilter === 'all' ? cachedNotices.find(n => n.pinned) : null;
     const rest = pinned ? filtered.filter(n => n.id !== pinned.id) : filtered;
@@ -275,7 +298,7 @@
             <div style="flex:1;">
               <div class="notice-card__tags" style="margin-bottom:0.35rem;">
                 <span class="notice-badge notice-badge--pin">Pinned</span>
-                <span class="notice-badge ${typeClass(pinned.type)}">${esc(typeLabel(pinned.type))}</span>
+                <span class="notice-badge ${typeClass(noticeType(pinned))}">${esc(noticeBadge(pinned))}</span>
               </div>
               <h2 style="font-size:1.75rem; margin-bottom:0.25rem;">${esc(pinned.title)}</h2>
               <p>${esc(pinned.message)}</p>
@@ -312,7 +335,7 @@
           <div class="notice-card__body">
             <div class="notice-card__tags">
               ${n.pinned ? '<span class="notice-badge notice-badge--pin">Pinned</span>' : ''}
-              <span class="notice-badge ${typeClass(n.type)}">${esc(typeLabel(n.type))}</span>
+              <span class="notice-badge ${typeClass(noticeType(n))}">${esc(noticeBadge(n))}</span>
             </div>
             <h3>${esc(n.title)}</h3>
             <p>${esc(n.message)}</p>

@@ -252,6 +252,14 @@ function sanitizeNoticeType(t) {
   return 'note';
 }
 
+function getNoticeBadgeLabel(notice, noteFallback = 'Kendra Update') {
+  const custom = String(notice?.badge || notice?.posterMeta?.badge || '').trim();
+  if (custom) return custom;
+  if (notice?.type === 'holiday') return 'Holiday Notice';
+  if (notice?.type === 'special') return 'Special Class';
+  return noteFallback;
+}
+
 export async function handleApiRequest(request, env, url) {
   const path = url.pathname;
   const method = request.method.toUpperCase();
@@ -442,6 +450,7 @@ export async function handleApiRequest(request, env, url) {
       const notice = {
         id,
         type: sanitizeNoticeType(body.type),
+        badge: String(body.badge || '').trim().slice(0, 60),
         title: String(body.title).trim().slice(0, 140),
         message: String(body.message || body.title).trim().slice(0, 1200),
         eventDate: String(body.eventDate || '').slice(0, 20),
@@ -461,9 +470,11 @@ export async function handleApiRequest(request, env, url) {
 
       let newsletterResult = null;
       if (body.sendNewsletter && notice.active) {
+        const badgeLabel = getNoticeBadgeLabel(notice, 'Kendra Update');
+        const subjectPrefix = getNoticeBadgeLabel(notice, 'YYK Update');
         newsletterResult = await broadcastToSubscribers(request, env, {
-          subject: `${notice.type === 'holiday' ? 'Holiday Notice' : 'YYK Update'}: ${notice.title}`,
-          badge: notice.type === 'holiday' ? 'Holiday Notice' : (notice.type === 'special' ? 'Special Class' : 'Kendra Update'),
+          subject: `${subjectPrefix}: ${notice.title}`,
+          badge: badgeLabel,
           heading: notice.title,
           message: notice.message,
           eventDate: notice.eventDate,
@@ -509,6 +520,7 @@ export async function handleApiRequest(request, env, url) {
       const updated = {
         ...existing,
         type: body.type ? sanitizeNoticeType(body.type) : existing.type,
+        badge: typeof body.badge === 'string' ? body.badge.trim().slice(0, 60) : (existing.badge || ''),
         title: typeof body.title === 'string' ? body.title.trim().slice(0, 140) : existing.title,
         message: typeof body.message === 'string' ? body.message.trim().slice(0, 1200) : existing.message,
         eventDate: typeof body.eventDate === 'string' ? body.eventDate.slice(0, 20) : existing.eventDate,
@@ -624,9 +636,11 @@ export async function handleApiRequest(request, env, url) {
         const list = await kvGetList(env, 'notices');
         const notice = list.find(n => n.id === body.noticeId);
         if (!notice) return json({ ok: false, error: 'Notice not found.' }, 404);
+        const badgeLabel = getNoticeBadgeLabel(notice, 'Kendra Update');
+        const subjectPrefix = getNoticeBadgeLabel(notice, 'YYK Update');
         const res = await broadcastToSubscribers(request, env, {
-          subject: String(body.subject || `${notice.type === 'holiday' ? 'Holiday Notice' : 'YYK Update'}: ${notice.title}`).trim(),
-          badge: notice.type === 'holiday' ? 'Holiday Notice' : (notice.type === 'special' ? 'Special Class' : 'Kendra Update'),
+          subject: String(body.subject || `${subjectPrefix}: ${notice.title}`).trim(),
+          badge: badgeLabel,
           heading: notice.title,
           message: notice.message,
           eventDate: notice.eventDate,

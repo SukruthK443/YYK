@@ -289,7 +289,15 @@
           <!-- Poster Text -->
           <div class="studio-group">
             <div class="studio-group__title">3. Text (English, ಕನ್ನಡ or Sanskrit)</div>
-            <div class="desk-row-2">
+            <div class="desk-row-3">
+              <div class="desk-fld">
+                <label for="stNoticeType">Notice Type</label>
+                <select id="stNoticeType">
+                  <option value="holiday" selected>Holiday Notice</option>
+                  <option value="special">Special Class</option>
+                  <option value="note">Notice / Update</option>
+                </select>
+              </div>
               <div class="desk-fld"><label for="stBadge">Badge</label><input type="text" id="stBadge" value="Holiday Notice"></div>
               <div class="desk-fld"><label for="stPriceBadge">Highlight Pill (Optional)</label><input type="text" id="stPriceBadge" placeholder="e.g., Open to All"></div>
             </div>
@@ -565,6 +573,7 @@
         const editId = document.getElementById('editingNoticeId').value;
         const payload = {
           type: qType,
+          badge: '',
           title,
           message: document.getElementById('qMessage').value.trim() || title,
           eventDate: document.getElementById('qEventDate').value,
@@ -601,10 +610,20 @@
         document.getElementById('stShowWa').checked = document.getElementById('qShowWa').checked;
         document.getElementById('stPinRibbon').checked = document.getElementById('qPinned').checked;
         document.getElementById('stSendNl').checked = document.getElementById('qSendNl').checked;
+        stTypeManual = false;
+        document.getElementById('stNoticeType').value = qType;
         if (qType === 'holiday') {
           setTemplate('cream');
           document.getElementById('stBadge').value = 'Holiday Notice';
           document.getElementById('stShowSeal').checked = true;
+        } else if (qType === 'special') {
+          setTemplate('dark');
+          document.getElementById('stBadge').value = 'Special Class';
+          document.getElementById('stShowSeal').checked = false;
+        } else {
+          setTemplate('brick');
+          document.getElementById('stBadge').value = 'Notice';
+          document.getElementById('stShowSeal').checked = false;
         }
         switchTab('studio');
       });
@@ -614,7 +633,34 @@
       let stAccent = '#CFA245';
       let stBgPhoto = 'images/yoga-center-4.jpg';
       let stCornerImage = '';
+      let stTypeManual = false;
       const canvas = document.getElementById('studioCanvas');
+
+      function inferNoticeType(badge, title) {
+        const s = `${badge || ''} ${title || ''}`;
+        if (/holiday|closed|no class|ರಜೆ|ರಜಾ/i.test(s)) return 'holiday';
+        if (/note|notice|update|reminder|timing|schedule|info|alert|ಸೂಚನೆ|ಮಾಹಿತಿ/i.test(s)) return 'note';
+        if (/special|workshop|sadhana|camp|session|masterclass/i.test(s)) return 'special';
+        return '';
+      }
+
+      function noticeDisplayType(n) {
+        if (!n) return 'note';
+        if (typeof n.badge === 'undefined' && n.posterMeta && n.posterMeta.badge) {
+          const inferred = inferNoticeType(n.posterMeta.badge, '');
+          if (inferred) return inferred;
+        }
+        return n.type || 'note';
+      }
+
+      function noticeBadgeLabel(n) {
+        const custom = n && (n.badge || (n.posterMeta && n.posterMeta.badge));
+        if (String(custom || '').trim()) return String(custom).trim();
+        const t = noticeDisplayType(n);
+        if (t === 'holiday') return 'Holiday Notice';
+        if (t === 'special') return 'Special Class';
+        return 'Notice';
+      }
 
       function getOpts() {
         return {
@@ -624,6 +670,7 @@
           fontMood: document.getElementById('stFontMood').value,
           align: document.getElementById('stAlign').value,
           titleScale: Number(document.getElementById('stTitleScale').value),
+          noticeType: document.getElementById('stNoticeType').value,
           badge: document.getElementById('stBadge').value.trim(),
           priceBadge: document.getElementById('stPriceBadge').value.trim(),
           title: document.getElementById('stTitle').value.trim(),
@@ -663,6 +710,8 @@
         document.getElementById('stAlign').value = o.align || 'center';
         document.getElementById('stTitleScale').value = o.titleScale || 100;
         document.getElementById('stOverlay').value = o.overlay || 68;
+        stTypeManual = false;
+        document.getElementById('stNoticeType').value = o.noticeType || inferNoticeType(o.badge, o.title) || 'note';
         document.getElementById('stBadge').value = o.badge || '';
         document.getElementById('stPriceBadge').value = o.priceBadge || '';
         document.getElementById('stTitle').value = o.title || '';
@@ -712,11 +761,11 @@
       }
 
       const STARTERS = {
-        holiday: { template: 'cream', accent: '#B85D36', fontMood: 'serif', badge: 'Holiday Notice', title: 'Makara Sankranti', highlight: '', desc: 'All Morning, Mid-Morning, Evening & Online batches remain closed. Classes resume Thursday at 5:30 AM.', showDateSeal: true, sealDay: '14', sealMonth: 'JAN', dateLine: 'Wed, 14 Jan', timeLine: 'Closed', modeLine: 'Resumes Thu 15 Jan', bgPhoto: 'none', showOm: true, showFrame: true },
-        special: { template: 'dark', accent: '#CFA245', fontMood: 'serif', badge: 'Special Class', priceBadge: 'Open to All', title: '108 Surya Namaskar', highlight: 'Surya', desc: 'Guided morning sadhana celebrating vitality, breath awareness & stillness.', bullets: 'All levels welcome\nGentle modifications', dateLine: 'Sun, 25 Jan', timeLine: '6:00 AM', modeLine: 'Kendra & Online', bgPhoto: 'images/yoga-center-4.jpg', overlay: 68, showOm: true, showFrame: true },
-        brick: { template: 'brick', accent: '#E8C87A', fontMood: 'serif', badge: 'Kendra Update', title: 'Evening Batch Timings', highlight: 'Timings', quote: 'Steady breath, unhurried practice.', desc: 'Updated schedule notes for our in-person and separate live online classes.', dateLine: 'Mon – Fri', timeLine: '5:30 PM', modeLine: 'Kendra & Online', bgPhoto: 'images/yoga-center-6.jpg', overlay: 58, showFrame: true },
-        sage: { template: 'sage', accent: '#E8C87A', fontMood: 'festive', badge: 'Guided Practice', title: 'Pranayama & Dhyana', highlight: 'Dhyana', quote: 'तमसो मा ज्योतिर्गमय', desc: 'Quiet evening practice focusing on Nadi Shodhana, Bhramari & inward stillness.', dateLine: 'Sat Evening', timeLine: '6:00 PM', modeLine: 'Soundarya Layout', bgPhoto: 'images/yoga-center-3.jpg', overlay: 70, showOm: true, showFrame: true },
-        kannada: { template: 'cream', accent: '#B85D36', fontMood: 'kn-serif', badge: 'ರಜಾ ಸೂಚನೆ', title: 'ಮಕರ ಸಂಕ್ರಾಂತಿ ಶುಭಾಶಯಗಳು', highlight: '', quote: 'ತಮಸೋ ಮಾ ಜ್ಯೋತಿರ್ಗಮಯ', desc: 'ನಾಳೆ ಎಲ್ಲಾ ಯೋಗ ತರಗತಿಗಳಿಗೆ ರಜೆ ಇರುತ್ತದೆ. ಮರುದಿನ ಎಂದಿನಂತೆ ಬೆಳಿಗ್ಗೆ 5:30ಕ್ಕೆ ತರಗತಿಗಳು ಆರಂಭವಾಗುತ್ತವೆ.', showDateSeal: true, sealDay: '14', sealMonth: 'ಜನವರಿ', dateLine: '14 ಜನವರಿ', timeLine: 'ರಜೆ', modeLine: 'ಆನ್‌ಲೈನ್ ಮತ್ತು ಕೇಂದ್ರ', bgPhoto: 'none', showOm: true, showFrame: true }
+        holiday: { template: 'cream', accent: '#B85D36', fontMood: 'serif', noticeType: 'holiday', badge: 'Holiday Notice', title: 'Makara Sankranti', highlight: '', desc: 'All Morning, Mid-Morning, Evening & Online batches remain closed. Classes resume Thursday at 5:30 AM.', showDateSeal: true, sealDay: '14', sealMonth: 'JAN', dateLine: 'Wed, 14 Jan', timeLine: 'Closed', modeLine: 'Resumes Thu 15 Jan', bgPhoto: 'none', showOm: true, showFrame: true },
+        special: { template: 'dark', accent: '#CFA245', fontMood: 'serif', noticeType: 'special', badge: 'Special Class', priceBadge: 'Open to All', title: '108 Surya Namaskar', highlight: 'Surya', desc: 'Guided morning sadhana celebrating vitality, breath awareness & stillness.', bullets: 'All levels welcome\nGentle modifications', dateLine: 'Sun, 25 Jan', timeLine: '6:00 AM', modeLine: 'Kendra & Online', bgPhoto: 'images/yoga-center-4.jpg', overlay: 68, showOm: true, showFrame: true },
+        brick: { template: 'brick', accent: '#E8C87A', fontMood: 'serif', noticeType: 'note', badge: 'Kendra Update', title: 'Evening Batch Timings', highlight: 'Timings', quote: 'Steady breath, unhurried practice.', desc: 'Updated schedule notes for our in-person and separate live online classes.', dateLine: 'Mon – Fri', timeLine: '5:30 PM', modeLine: 'Kendra & Online', bgPhoto: 'images/yoga-center-6.jpg', overlay: 58, showFrame: true },
+        sage: { template: 'sage', accent: '#E8C87A', fontMood: 'festive', noticeType: 'special', badge: 'Guided Practice', title: 'Pranayama & Dhyana', highlight: 'Dhyana', quote: 'तमसो मा ज्योतिर्गमय', desc: 'Quiet evening practice focusing on Nadi Shodhana, Bhramari & inward stillness.', dateLine: 'Sat Evening', timeLine: '6:00 PM', modeLine: 'Soundarya Layout', bgPhoto: 'images/yoga-center-3.jpg', overlay: 70, showOm: true, showFrame: true },
+        kannada: { template: 'cream', accent: '#B85D36', fontMood: 'kn-serif', noticeType: 'holiday', badge: 'ರಜಾ ಸೂಚನೆ', title: 'ಮಕರ ಸಂಕ್ರಾಂತಿ ಶುಭಾಶಯಗಳು', highlight: '', quote: 'ತಮಸೋ ಮಾ ಜ್ಯೋತಿರ್ಗಮಯ', desc: 'ನಾಳೆ ಎಲ್ಲಾ ಯೋಗ ತರಗತಿಗಳಿಗೆ ರಜೆ ಇರುತ್ತದೆ. ಮರುದಿನ ಎಂದಿನಂತೆ ಬೆಳಿಗ್ಗೆ 5:30ಕ್ಕೆ ತರಗತಿಗಳು ಆರಂಭವಾಗುತ್ತವೆ.', showDateSeal: true, sealDay: '14', sealMonth: 'ಜನವರಿ', dateLine: '14 ಜನವರಿ', timeLine: 'ರಜೆ', modeLine: 'ಆನ್‌ಲೈನ್ ಮತ್ತು ಕೇಂದ್ರ', bgPhoto: 'none', showOm: true, showFrame: true }
       };
 
       document.querySelectorAll('[data-starter]').forEach(btn => btn.addEventListener('click', () => applyOpts(STARTERS[btn.dataset.starter])));
@@ -751,6 +800,12 @@
         stCornerImage = '';
         document.getElementById('stCornerFile').value = '';
         renderStudio();
+      });
+      document.getElementById('stNoticeType').addEventListener('change', () => { stTypeManual = true; });
+      document.getElementById('stBadge').addEventListener('input', (e) => {
+        if (stTypeManual) return;
+        const inferred = inferNoticeType(e.target.value, '');
+        if (inferred) document.getElementById('stNoticeType').value = inferred;
       });
       document.querySelectorAll('#panel-studio input, #panel-studio select, #panel-studio textarea').forEach(el => {
         if (el.type === 'file' || el.id === 'presetNameInput') return;
@@ -853,15 +908,16 @@
           toast('Could not encode poster image.');
           return;
         }
-        const isHoliday = /holiday|closed|ರಜೆ/i.test(opts.badge + ' ' + opts.title);
-        const safeMeta = { ...opts };
+        const noticeType = document.getElementById('stNoticeType').value || inferNoticeType(opts.badge, opts.title) || 'note';
+        const safeMeta = { ...opts, noticeType };
         if (String(safeMeta.bgPhoto || '').startsWith('data:')) safeMeta.bgPhoto = 'none';
         safeMeta.cornerImage = '';
 
         const r = await api('/api/admin/notices', {
           method: 'POST',
           body: JSON.stringify({
-            type: isHoliday ? 'holiday' : 'special',
+            type: noticeType,
+            badge: opts.badge,
             title: opts.title || 'YYK Announcement',
             message: opts.desc || '',
             eventTime: [opts.dateLine, opts.timeLine].filter(Boolean).join(' · '),
@@ -892,13 +948,16 @@
           box.innerHTML = `<p style="text-align:center; color:#7A5B47; padding:2rem;">No notices yet. Add one in the first tab or Poster Studio.</p>`;
           return;
         }
-        box.innerHTML = notices.map(n => `
+        box.innerHTML = notices.map(n => {
+          const dType = noticeDisplayType(n);
+          const icon = dType === 'holiday' ? '🗓' : (dType === 'special' ? '✨' : '📝');
+          return `
           <div class="manage-item ${n.active ? '' : 'is-hidden'}">
-            <div class="manage-thumb">${n.posterUrl ? `<img src="${esc(n.posterUrl)}" alt="">` : (n.type === 'holiday' ? '🗓' : '📝')}</div>
+            <div class="manage-thumb">${n.posterUrl ? `<img src="${esc(n.posterUrl)}" alt="">` : icon}</div>
             <div class="manage-info">
               <div class="notice-card__tags">
                 ${n.pinned ? '<span class="notice-badge notice-badge--pin">Ribbon</span>' : ''}
-                <span class="notice-badge notice-badge--${esc(n.type)}">${esc(n.type)}</span>
+                <span class="notice-badge notice-badge--${esc(dType)}">${esc(noticeBadgeLabel(n))}</span>
                 ${n.showWhatsApp ? '<span class="notice-badge notice-badge--note">WA ON</span>' : ''}
                 ${!n.active ? '<span class="notice-badge" style="background:#eee;color:#555;">Draft</span>' : ''}
                 ${n.expired ? '<span class="notice-badge" style="background:#f3e1db;color:#8E3E1E;">Expired</span>' : ''}
@@ -914,7 +973,8 @@
               <button type="button" class="desk-btn-sm desk-btn-sm--danger" data-nact="del" data-id="${esc(n.id)}">Delete</button>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         box.querySelectorAll('[data-nact]').forEach(btn => btn.addEventListener('click', async () => {
           const act = btn.dataset.nact;

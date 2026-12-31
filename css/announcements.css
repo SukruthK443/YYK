@@ -97,6 +97,18 @@
   background-color: var(--color-gold-light);
   color: var(--color-charcoal);
 }
+.notice-ribbon__tag--holiday {
+  background-color: var(--color-terracotta);
+  color: #FFFDF9;
+}
+.notice-ribbon__tag--special {
+  background-color: var(--color-gold-light);
+  color: var(--color-charcoal);
+}
+.notice-ribbon__tag--note {
+  background-color: #DDE6D6;
+  color: #24331C;
+}
 .notice-ribbon__text {
   white-space: nowrap;
   overflow: hidden;
